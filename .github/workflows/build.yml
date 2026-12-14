@@ -62,6 +62,13 @@ jobs:
         run: |
           set -euxo pipefail
           bash build/build.sh rootfs
+      - name: Stage srcOS KDE integration
+        env:
+          SRCOS_NO_PACKAGES: "1"
+          SRCOS_SYSROOTS: "none"
+        run: |
+          set -euxo pipefail
+          bash build/build.sh desktop
       - name: Build initramfs
         run: |
           set -euxo pipefail

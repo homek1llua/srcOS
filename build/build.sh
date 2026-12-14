@@ -355,7 +355,7 @@ cmd_iso() {
     if [ ! -f "$LIMINE_DIR/limine-bios-cd.bin" ] || [ ! -f "$LIMINE_DIR/limine-uefi-cd.bin" ]; then
         die "Limine files not found in $LIMINE_DIR (set LIMINE_DIR)"
     fi
-    mkdir -p "$DIST"
+    mkdir -p "$DIST" "$ISO_ROOT"
     say "squashing root filesystem"
     rm -f "$ISO_ROOT/root.squashfs"
     mksquashfs "$ROOTFS" "$ISO_ROOT/root.squashfs" -noappend -comp zstd -no-progress
