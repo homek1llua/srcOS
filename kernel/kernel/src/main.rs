@@ -53,7 +53,11 @@ _start:
 /// `(personality, name, how it is hosted)`
 const PERSONALITIES: [(Personality, &str, &str); 5] = [
     (Personality::Native, "native", "srcOS libc: srcld + libsrc"),
-    (Personality::Linux, "linux", "own ELF loader + distro sysroots"),
+    (
+        Personality::Linux,
+        "linux",
+        "own ELF loader + distro sysroots",
+    ),
     (Personality::Win32, "win32", "srcNT + srcwin, no Wine"),
     (Personality::Darwin, "darwin", "Darling userspace"),
     (Personality::Android, "android", "Waydroid, Linux ABI"),
@@ -85,7 +89,10 @@ pub extern "C" fn kmain() -> ! {
 
     let base = limine::base_revision();
     if base.supported {
-        kprintln!("limine        protocol ok (base revision {})", base.revision);
+        kprintln!(
+            "limine        protocol ok (base revision {})",
+            base.revision
+        );
     } else {
         kprintln!(
             "limine        UNSUPPORTED bootloader revision {}",
@@ -134,7 +141,11 @@ pub extern "C" fn kmain() -> ! {
     kprintln!();
     kprintln!("personalities (one kernel, five ABIs):");
     for (p, label, host) in PERSONALITIES {
-        kprintln!("  {label:<8} {:<38} is_linux_abi={}", host, p.is_linux_abi());
+        kprintln!(
+            "  {label:<8} {:<38} is_linux_abi={}",
+            host,
+            p.is_linux_abi()
+        );
     }
 
     let modules = limine::modules();

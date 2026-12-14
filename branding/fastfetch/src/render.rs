@@ -85,7 +85,11 @@ pub fn json(info: &[(String, String)]) -> String {
         if i > 0 {
             out.push(',');
         }
-        out.push_str(&format!("{{\"key\":\"{}\",\"value\":\"{}\"}}", esc(k), esc(v)));
+        out.push_str(&format!(
+            "{{\"key\":\"{}\",\"value\":\"{}\"}}",
+            esc(k),
+            esc(v)
+        ));
     }
     out.push_str("]}\n");
     out

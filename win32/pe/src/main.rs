@@ -74,13 +74,23 @@ usage:
 
 fn inspect(path: &str, p: &Pe) {
     println!("{path}");
-    println!("  format        PE{} ({})", if p.is_64 { "32+" } else { "32" }, p.machine.name());
-    println!("  kind          {}", if p.dll { "DLL" } else { "executable" });
+    println!(
+        "  format        PE{} ({})",
+        if p.is_64 { "32+" } else { "32" },
+        p.machine.name()
+    );
+    println!(
+        "  kind          {}",
+        if p.dll { "DLL" } else { "executable" }
+    );
     println!("  subsystem     {}", p.subsystem.name());
     println!("  entry point   0x{:08x}", p.entry_point);
     println!("  image base    0x{:x}", p.image_base);
     println!("  image size    0x{:x} bytes", p.size_of_image);
-    println!("  alignment     section 0x{:x} / file 0x{:x}", p.section_alignment, p.file_alignment);
+    println!(
+        "  alignment     section 0x{:x} / file 0x{:x}",
+        p.section_alignment, p.file_alignment
+    );
     println!(
         "  hardening     {}{}{}",
         if p.aslr { "ASLR " } else { "" },
@@ -93,9 +103,11 @@ fn inspect(path: &str, p: &Pe) {
     if p.has_delay_imports {
         println!("  delay imports yes");
     }
-    println!("  imports       {} DLL(s), {} symbol(s)",
+    println!(
+        "  imports       {} DLL(s), {} symbol(s)",
         p.imports.len(),
-        p.imports.iter().map(|d| d.functions.len()).sum::<usize>());
+        p.imports.iter().map(|d| d.functions.len()).sum::<usize>()
+    );
     println!("  exports       {}", p.exports.len());
 
     println!("\n  sections:");
@@ -112,9 +124,22 @@ fn inspect(path: &str, p: &Pe) {
     }
     println!("\n  data directories:");
     const NAMES: [&str; 16] = [
-        "EXPORT", "IMPORT", "RESOURCE", "EXCEPTION", "SECURITY", "BASERELOC",
-        "DEBUG", "ARCHITECTURE", "GLOBALPTR", "TLS", "LOAD_CONFIG", "BOUND_IMPORT",
-        "IAT", "DELAY_IMPORT", "CLR", "RESERVED",
+        "EXPORT",
+        "IMPORT",
+        "RESOURCE",
+        "EXCEPTION",
+        "SECURITY",
+        "BASERELOC",
+        "DEBUG",
+        "ARCHITECTURE",
+        "GLOBALPTR",
+        "TLS",
+        "LOAD_CONFIG",
+        "BOUND_IMPORT",
+        "IAT",
+        "DELAY_IMPORT",
+        "CLR",
+        "RESERVED",
     ];
     for (i, d) in p.data_dirs.iter().enumerate() {
         if d.virtual_address != 0 || d.size != 0 {

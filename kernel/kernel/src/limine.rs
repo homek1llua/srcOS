@@ -186,9 +186,8 @@ static HHDM: Request<HhdmData> =
 
 #[used]
 #[link_section = ".limine_requests"]
-static FRAMEBUFFER: Request<FramebufferData> = unsafe {
-    Request::new([0x9d5827dcd881dd75, 0xa3148604f6fab11b], 0, ())
-};
+static FRAMEBUFFER: Request<FramebufferData> =
+    unsafe { Request::new([0x9d5827dcd881dd75, 0xa3148604f6fab11b], 0, ()) };
 
 #[used]
 #[link_section = ".limine_requests"]

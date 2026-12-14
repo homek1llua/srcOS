@@ -221,7 +221,11 @@ fn theme() -> Option<String> {
 fn terminal() -> Option<String> {
     env::var("TERM_PROGRAM")
         .ok()
-        .or_else(|| env::var("KONSOLE_VERSION").ok().map(|_| "Konsole".to_string()))
+        .or_else(|| {
+            env::var("KONSOLE_VERSION")
+                .ok()
+                .map(|_| "Konsole".to_string())
+        })
         .or_else(|| env::var("TERM").ok())
 }
 
@@ -239,7 +243,11 @@ fn cpu() -> Option<String> {
             }
         }
         if let Some(m) = model {
-            return Some(if cores > 0 { format!("{m} ({cores})") } else { m });
+            return Some(if cores > 0 {
+                format!("{m} ({cores})")
+            } else {
+                m
+            });
         }
     }
     if let Ok(id) = env::var("PROCESSOR_IDENTIFIER") {
@@ -296,11 +304,7 @@ fn memory() -> Option<String> {
         return None;
     }
     let used = total.saturating_sub(avail);
-    Some(format!(
-        "{} / {}",
-        gib(used * 1024),
-        gib(total * 1024)
-    ))
+    Some(format!("{} / {}", gib(used * 1024), gib(total * 1024)))
 }
 
 fn gib(bytes: u64) -> String {
@@ -327,7 +331,11 @@ fn disk() -> Option<String> {
     if devices == 0 {
         return None;
     }
-    Some(format!("{} across {} device(s)", gib(sectors * 512), devices))
+    Some(format!(
+        "{} across {} device(s)",
+        gib(sectors * 512),
+        devices
+    ))
 }
 
 fn locale() -> Option<String> {

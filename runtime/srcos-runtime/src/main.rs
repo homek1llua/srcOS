@@ -99,8 +99,7 @@ struct ExecPlan {
 
 fn build_plan(app: &App, manifest: Option<&Path>) -> Result<ExecPlan, String> {
     let home = home_dir().ok_or("HOME is not set")?;
-    let runtime_dir = std::env::var("XDG_RUNTIME_DIR")
-        .unwrap_or_else(|_| format!("{home}/.run"));
+    let runtime_dir = std::env::var("XDG_RUNTIME_DIR").unwrap_or_else(|_| format!("{home}/.run"));
     let wayland = std::env::var("WAYLAND_DISPLAY").unwrap_or_else(|_| "wayland-0".into());
 
     let root = expand(&app.fs.root, &home);
@@ -139,7 +138,10 @@ fn build_plan(app: &App, manifest: Option<&Path>) -> Result<ExecPlan, String> {
     env.insert("SRCOS_APP_ID".into(), app.id.clone());
     env.insert("SRCOS_PERSONALITY".into(), app.personality.to_string());
     env.insert("SRCOS_VERSION".into(), VERSION.into());
-    env.insert("TZ".into(), std::env::var("TZ").unwrap_or_else(|_| "UTC".into()));
+    env.insert(
+        "TZ".into(),
+        std::env::var("TZ").unwrap_or_else(|_| "UTC".into()),
+    );
     env.insert(
         "LANG".into(),
         std::env::var("LANG").unwrap_or_else(|_| "en_US.UTF-8".into()),
@@ -147,10 +149,7 @@ fn build_plan(app: &App, manifest: Option<&Path>) -> Result<ExecPlan, String> {
     // The Wayland app_id is namespaced by personality. KWin, the srcOS plasmoid
     // and `.desktop` files all key on `srcos-<personality>-<app id>`, so no
     // component has to guess a window's origin from its pixels.
-    env.insert(
-        "SRCOS_WAYLAND_APP_ID".into(),
-        install::window_app_id(app),
-    );
+    env.insert("SRCOS_WAYLAND_APP_ID".into(), install::window_app_id(app));
     env.insert(
         "SRCOS_DESKTOP_FILE".into(),
         format!("srcos-{}.desktop", app.id),
@@ -166,7 +165,10 @@ fn build_plan(app: &App, manifest: Option<&Path>) -> Result<ExecPlan, String> {
         source: format!("overlay(lower={})", lowers.join(":")),
         target: "/".into(),
         fstype: "overlay".into(),
-        options: format!("lowerdir={},upperdir={upper},workdir={work}", lowers.join(":")),
+        options: format!(
+            "lowerdir={},upperdir={upper},workdir={work}",
+            lowers.join(":")
+        ),
     });
     mounts.push(MountSpec {
         source: "proc".into(),
@@ -244,9 +246,18 @@ fn build_plan(app: &App, manifest: Option<&Path>) -> Result<ExecPlan, String> {
     // Desktop plumbing, only for apps that can show a window.
     if app.display.integrate == "kde" {
         for (src, dst) in [
-            (format!("{runtime_dir}/{wayland}"), "/run/user/1000/wayland-0".to_string()),
-            (format!("{runtime_dir}/pipewire-0"), "/run/user/1000/pipewire-0".to_string()),
-            (format!("{runtime_dir}/bus"), "/run/user/1000/bus".to_string()),
+            (
+                format!("{runtime_dir}/{wayland}"),
+                "/run/user/1000/wayland-0".to_string(),
+            ),
+            (
+                format!("{runtime_dir}/pipewire-0"),
+                "/run/user/1000/pipewire-0".to_string(),
+            ),
+            (
+                format!("{runtime_dir}/bus"),
+                "/run/user/1000/bus".to_string(),
+            ),
         ] {
             if Path::new(&src).exists() {
                 mounts.push(MountSpec {
@@ -294,7 +305,11 @@ fn build_plan(app: &App, manifest: Option<&Path>) -> Result<ExecPlan, String> {
 
     // Personality-specific program + loader.
     let (loader, program, argv) = match app.personality {
-        Personality::Native => (None, format!("/{}", trim_slash(&app.exec)), app.args.clone()),
+        Personality::Native => (
+            None,
+            format!("/{}", trim_slash(&app.exec)),
+            app.args.clone(),
+        ),
         Personality::Linux => {
             // The sysroot is the overlay's first lower layer, so its loader is
             // already present *inside* the sandbox at its usual absolute path.
@@ -379,7 +394,10 @@ fn cmd_plan(args: &[String]) -> Result<(), String> {
     let path = path.ok_or("usage: srcos-runtime plan <app.srcapp> [--json]")?;
     let app = load(&path)?;
     if !app.fs.isolate {
-        eprintln!("srcos-runtime: warning: {} requests isolation = false", app.id);
+        eprintln!(
+            "srcos-runtime: warning: {} requests isolation = false",
+            app.id
+        );
     }
     let plan = build_plan(&app, Some(Path::new(&path)))?;
     if json {
@@ -506,7 +524,7 @@ fn cmd_apps(args: &[String]) -> Result<(), String> {
     } else if entries.is_empty() {
         println!("no .srcapp manifests in {dir}");
     } else {
-        println!("{:<34} {:<8} {}", "ID", "PERSONALITY", "NAME");
+        println!("{:<34} {:<8} NAME", "ID", "PERSONALITY");
         for e in &entries {
             match &e.error {
                 None => println!("{:<34} {:<8} {}", e.id, e.personality, e.name),
@@ -774,9 +792,15 @@ fn cmd_doctor() -> Result<(), String> {
     let line = |state: &str, msg: String| println!("[{state:>4}] {msg}");
 
     if cfg!(target_os = "linux") {
-        line("ok", format!("host {} {}", std::env::consts::OS, std::env::consts::ARCH));
+        line(
+            "ok",
+            format!("host {} {}", std::env::consts::OS, std::env::consts::ARCH),
+        );
     } else {
-        line("info", "host is not Linux; `plan` works, `exec` is unavailable".into());
+        line(
+            "info",
+            "host is not Linux; `plan` works, `exec` is unavailable".into(),
+        );
     }
 
     if Path::new(PREFIX).is_dir() {
@@ -794,9 +818,11 @@ fn cmd_doctor() -> Result<(), String> {
         line("warn", "no shared sysroots installed".into());
     }
 
-    for (name, path) in [("srcnt (Windows)", "libexec/srcnt"),
+    for (name, path) in [
+        ("srcnt (Windows)", "libexec/srcnt"),
         ("srcos-darling (macOS)", "libexec/srcos-darling"),
-        ("srcos-waydroid (Android)", "libexec/srcos-waydroid")] {
+        ("srcos-waydroid (Android)", "libexec/srcos-waydroid"),
+    ] {
         let p = Path::new(PREFIX).join(path);
         if p.exists() {
             line("ok", format!("{name} at {}", p.display()));
@@ -820,7 +846,11 @@ fn cmd_doctor() -> Result<(), String> {
     }
 
     let (done, total) = srcwin::coverage();
-    let pct = if total == 0 { 0 } else { done * 100 / total };
+    let pct = done
+        .checked_mul(100)
+        .unwrap_or(0)
+        .checked_div(total)
+        .unwrap_or(0);
     line(
         "info",
         format!("win32 shims: {done}/{total} implemented ({pct}%)"),
@@ -888,7 +918,7 @@ fn expand(path: &str, home: &str) -> String {
 fn sysroot_path(spec: &str, home: &str) -> String {
     let spec = expand(spec, home);
     if let Some(rest) = spec.strip_prefix("sysroot:") {
-        let name = rest.replace(':', "-").replace('/', "-");
+        let name = rest.replace([':', '/'], "-");
         format!("{PREFIX}/sysroots/{name}")
     } else if spec.starts_with('/') {
         spec
@@ -944,14 +974,21 @@ fn plan_json(p: &ExecPlan) -> String {
     let mut s = String::from("{\n");
     s.push_str(&format!("  \"app\": {},\n", jstr(&p.app_id)));
     s.push_str(&format!("  \"name\": {},\n", jstr(&p.name)));
-    s.push_str(&format!("  \"personality\": {},\n", jstr(p.personality.as_str())));
+    s.push_str(&format!(
+        "  \"personality\": {},\n",
+        jstr(p.personality.as_str())
+    ));
     s.push_str(&format!("  \"program\": {},\n", jstr(&p.program)));
     s.push_str(&format!("  \"root\": {},\n", jstr(&p.root)));
     s.push_str(&format!("  \"upper\": {},\n", jstr(&p.upper)));
     s.push_str(&format!("  \"work\": {},\n", jstr(&p.work)));
     s.push_str(&format!(
         "  \"lower\": [{}],\n",
-        p.lowers.iter().map(|x| jstr(x)).collect::<Vec<_>>().join(", ")
+        p.lowers
+            .iter()
+            .map(|x| jstr(x))
+            .collect::<Vec<_>>()
+            .join(", ")
     ));
     match &p.loader {
         Some(l) => s.push_str(&format!("  \"loader\": {},\n", jstr(l))),
@@ -959,7 +996,11 @@ fn plan_json(p: &ExecPlan) -> String {
     }
     s.push_str(&format!(
         "  \"argv\": [{}],\n",
-        p.argv.iter().map(|x| jstr(x)).collect::<Vec<_>>().join(", ")
+        p.argv
+            .iter()
+            .map(|x| jstr(x))
+            .collect::<Vec<_>>()
+            .join(", ")
     ));
     s.push_str("  \"mounts\": [\n");
     for (i, m) in p.mounts.iter().enumerate() {
@@ -1057,7 +1098,10 @@ mod unix {
                 std::ptr::null(),
             ) != 0
             {
-                return Err(format!("mount --make-rprivate /: {}", std::io::Error::last_os_error()));
+                return Err(format!(
+                    "mount --make-rprivate /: {}",
+                    std::io::Error::last_os_error()
+                ));
             }
         }
 
@@ -1083,7 +1127,10 @@ mod unix {
         let root = CString::new(plan.root.as_str()).map_err(|_| "NUL in root path")?;
         unsafe {
             if libc::chroot(root.as_ptr()) != 0 {
-                return Err(format!("chroot failed: {}", std::io::Error::last_os_error()));
+                return Err(format!(
+                    "chroot failed: {}",
+                    std::io::Error::last_os_error()
+                ));
             }
             let cwd = CString::new("/").unwrap();
             if libc::chdir(cwd.as_ptr()) != 0 {
@@ -1187,7 +1234,10 @@ mod unix {
                 Err(format!("app exited with status {code}"))
             }
         } else if libc::WIFSIGNALED(status) {
-            Err(format!("app terminated by signal {}", libc::WTERMSIG(status)))
+            Err(format!(
+                "app terminated by signal {}",
+                libc::WTERMSIG(status)
+            ))
         } else {
             Ok(())
         }
@@ -1199,7 +1249,9 @@ mod unix {
     /// tmpfs), which is why this runs per entry instead of up front.
     fn prepare_target(root: &str, target: &str, source: &str) -> Result<(), String> {
         let host = format!("{root}{target}");
-        let source_is_dir = std::fs::metadata(source).map(|m| m.is_dir()).unwrap_or(true);
+        let source_is_dir = std::fs::metadata(source)
+            .map(|m| m.is_dir())
+            .unwrap_or(true);
         if source_is_dir {
             return mkdir_p(&host);
         }
@@ -1434,8 +1486,10 @@ shim = "glibc-2.36"
         let p = build_plan(&app, None).unwrap();
         assert_eq!(p.lowers[0], root_s);
         assert!(p.lowers.len() >= 2);
-        assert!(p.mounts.iter().any(|m| m.fstype == "overlay"
-            && m.options.contains(&format!("lowerdir={root_s}:"))));
+        assert!(p
+            .mounts
+            .iter()
+            .any(|m| m.fstype == "overlay" && m.options.contains(&format!("lowerdir={root_s}:"))));
         let _ = std::fs::remove_dir_all(&root);
     }
 
@@ -1470,7 +1524,10 @@ root = "~/.srcos/apps/com.example.tool/root"
             p.env["SRCOS_WAYLAND_APP_ID"],
             "srcos-win32-com.example.tool"
         );
-        assert_eq!(p.env["SRCOS_DESKTOP_FILE"], "srcos-com.example.tool.desktop");
+        assert_eq!(
+            p.env["SRCOS_DESKTOP_FILE"],
+            "srcos-com.example.tool.desktop"
+        );
         assert!(p
             .mounts
             .iter()

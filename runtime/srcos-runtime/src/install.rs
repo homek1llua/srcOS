@@ -181,10 +181,7 @@ pub fn install(req: &Request) -> Result<Installed, String> {
                 let dest = root.join("Applications").join(&file_name);
                 copy_payload(source, &dest)?;
                 payload = Some(dest.clone());
-                let exe = detected
-                    .executable
-                    .clone()
-                    .unwrap_or_else(|| stem.clone());
+                let exe = detected.executable.clone().unwrap_or_else(|| stem.clone());
                 let inner = format!("Applications/{file_name}/Contents/MacOS/{exe}");
                 if !dest.join("Contents/MacOS").join(&exe).exists() {
                     note = Some(format!(
@@ -236,8 +233,7 @@ pub fn install(req: &Request) -> Result<Installed, String> {
     // Never write a manifest the parser cannot read back.
     App::parse(&text).map_err(|e| format!("internal error: generated manifest is invalid: {e}"))?;
     if let Some(parent) = manifest_path.parent() {
-        fs::create_dir_all(parent)
-            .map_err(|e| format!("creating {}: {e}", parent.display()))?;
+        fs::create_dir_all(parent).map_err(|e| format!("creating {}: {e}", parent.display()))?;
     }
     fs::write(&manifest_path, &text)
         .map_err(|e| format!("writing {}: {e}", manifest_path.display()))?;
@@ -303,7 +299,7 @@ fn desktop_entry(app: &App, manifest: &Path) -> String {
 
 /// Desktop entries are ini-ish: newlines and tabs would break the file.
 fn desktop_escape(s: &str) -> String {
-    s.replace('\\', "\\\\").replace('\n', " ").replace('\t', " ")
+    s.replace('\\', "\\\\").replace(['\n', '\t'], " ")
 }
 
 fn map_personality(p: srcabi::Personality) -> Personality {
@@ -333,8 +329,7 @@ fn read_probe(path: &Path) -> Result<Vec<u8>, String> {
 
 fn copy_payload(source: &Path, dest: &Path) -> Result<(), String> {
     if let Some(parent) = dest.parent() {
-        fs::create_dir_all(parent)
-            .map_err(|e| format!("creating {}: {e}", parent.display()))?;
+        fs::create_dir_all(parent).map_err(|e| format!("creating {}: {e}", parent.display()))?;
     }
     // `--force` replaces the payload but never the app's writable root (that is
     // user data). Removing just the install target makes reinstall idempotent,
@@ -347,7 +342,8 @@ fn copy_payload(source: &Path, dest: &Path) -> Result<(), String> {
         }
         .map_err(|e| format!("replacing {}: {e}", dest.display()))?;
     }
-    copy_tree(source, dest).map_err(|e| format!("copying {} -> {}: {e}", source.display(), dest.display()))
+    copy_tree(source, dest)
+        .map_err(|e| format!("copying {} -> {}: {e}", source.display(), dest.display()))
 }
 
 fn copy_tree(source: &Path, dest: &Path) -> io::Result<()> {

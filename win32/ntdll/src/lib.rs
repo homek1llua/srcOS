@@ -76,45 +76,240 @@ pub struct Service {
 /// public Windows 10/11 x64 ordering for these entries, so a binary's
 /// `mov eax, <n>; syscall` lands on the right description.
 pub const SERVICES: &[Service] = &[
-    Service { number: 0x001, name: "NtAccessCheck", argc: 8, op: KernelOp::Unimplemented },
-    Service { number: 0x002, name: "NtWorkerFactoryWorkerReady", argc: 2, op: KernelOp::Unimplemented },
-    Service { number: 0x006, name: "NtAllocateVirtualMemory", argc: 6, op: KernelOp::Mmap },
-    Service { number: 0x008, name: "NtAlpcSendWaitReceivePort", argc: 8, op: KernelOp::Unimplemented },
-    Service { number: 0x00b, name: "NtCancelIoFile", argc: 2, op: KernelOp::Unimplemented },
-    Service { number: 0x00c, name: "NtCancelIoFileEx", argc: 3, op: KernelOp::Unimplemented },
-    Service { number: 0x00d, name: "NtCancelSynchronousIoFile", argc: 3, op: KernelOp::Unimplemented },
-    Service { number: 0x012, name: "NtClose", argc: 1, op: KernelOp::Close },
-    Service { number: 0x017, name: "NtCreateFile", argc: 11, op: KernelOp::Open },
-    Service { number: 0x01a, name: "NtCreateKey", argc: 7, op: KernelOp::Open },
-    Service { number: 0x02a, name: "NtCreateSection", argc: 7, op: KernelOp::Mmap },
-    Service { number: 0x033, name: "NtCreateUserProcess", argc: 11, op: KernelOp::Clone },
-    Service { number: 0x036, name: "NtDelayExecution", argc: 2, op: KernelOp::ClockGetTime },
-    Service { number: 0x037, name: "NtDeleteFile", argc: 1, op: KernelOp::Unimplemented },
-    Service { number: 0x039, name: "NtDeviceIoControlFile", argc: 10, op: KernelOp::Unimplemented },
-    Service { number: 0x03e, name: "NtDuplicateObject", argc: 7, op: KernelOp::Close },
-    Service { number: 0x040, name: "NtEnumerateKey", argc: 6, op: KernelOp::Unimplemented },
-    Service { number: 0x043, name: "NtEnumerateValueKey", argc: 6, op: KernelOp::Unimplemented },
-    Service { number: 0x04f, name: "NtFsControlFile", argc: 10, op: KernelOp::Unimplemented },
-    Service { number: 0x055, name: "NtFreeVirtualMemory", argc: 4, op: KernelOp::Munmap },
-    Service { number: 0x05e, name: "NtGetContextThread", argc: 2, op: KernelOp::Unimplemented },
-    Service { number: 0x063, name: "NtWaitForSingleObject", argc: 3, op: KernelOp::FutexWait },
-    Service { number: 0x064, name: "NtWaitForMultipleObjects", argc: 5, op: KernelOp::FutexWait },
-    Service { number: 0x067, name: "NtMapViewOfSection", argc: 10, op: KernelOp::Mmap },
-    Service { number: 0x072, name: "NtNotifyChangeKey", argc: 10, op: KernelOp::Unimplemented },
-    Service { number: 0x075, name: "NtOpenFile", argc: 6, op: KernelOp::Open },
-    Service { number: 0x078, name: "NtOpenKey", argc: 3, op: KernelOp::Open },
-    Service { number: 0x08c, name: "NtQueryDirectoryFile", argc: 11, op: KernelOp::Read },
-    Service { number: 0x08e, name: "NtQueryInformationFile", argc: 5, op: KernelOp::Stat },
-    Service { number: 0x093, name: "NtQuerySystemInformation", argc: 4, op: KernelOp::Stat },
-    Service { number: 0x097, name: "NtQueryVirtualMemory", argc: 6, op: KernelOp::Stat },
-    Service { number: 0x0a2, name: "NtReadFile", argc: 9, op: KernelOp::Read },
-    Service { number: 0x0b1, name: "NtResumeThread", argc: 2, op: KernelOp::Unimplemented },
-    Service { number: 0x0b4, name: "NtSetContextThread", argc: 2, op: KernelOp::Unimplemented },
-    Service { number: 0x0c5, name: "NtTerminateProcess", argc: 2, op: KernelOp::Exit },
-    Service { number: 0x0c6, name: "NtTerminateThread", argc: 2, op: KernelOp::Exit },
-    Service { number: 0x0cc, name: "NtUnmapViewOfSection", argc: 2, op: KernelOp::Munmap },
-    Service { number: 0x0e0, name: "NtWriteFile", argc: 9, op: KernelOp::Write },
-    Service { number: 0x0e4, name: "NtYieldExecution", argc: 0, op: KernelOp::Unimplemented },
+    Service {
+        number: 0x001,
+        name: "NtAccessCheck",
+        argc: 8,
+        op: KernelOp::Unimplemented,
+    },
+    Service {
+        number: 0x002,
+        name: "NtWorkerFactoryWorkerReady",
+        argc: 2,
+        op: KernelOp::Unimplemented,
+    },
+    Service {
+        number: 0x006,
+        name: "NtAllocateVirtualMemory",
+        argc: 6,
+        op: KernelOp::Mmap,
+    },
+    Service {
+        number: 0x008,
+        name: "NtAlpcSendWaitReceivePort",
+        argc: 8,
+        op: KernelOp::Unimplemented,
+    },
+    Service {
+        number: 0x00b,
+        name: "NtCancelIoFile",
+        argc: 2,
+        op: KernelOp::Unimplemented,
+    },
+    Service {
+        number: 0x00c,
+        name: "NtCancelIoFileEx",
+        argc: 3,
+        op: KernelOp::Unimplemented,
+    },
+    Service {
+        number: 0x00d,
+        name: "NtCancelSynchronousIoFile",
+        argc: 3,
+        op: KernelOp::Unimplemented,
+    },
+    Service {
+        number: 0x012,
+        name: "NtClose",
+        argc: 1,
+        op: KernelOp::Close,
+    },
+    Service {
+        number: 0x017,
+        name: "NtCreateFile",
+        argc: 11,
+        op: KernelOp::Open,
+    },
+    Service {
+        number: 0x01a,
+        name: "NtCreateKey",
+        argc: 7,
+        op: KernelOp::Open,
+    },
+    Service {
+        number: 0x02a,
+        name: "NtCreateSection",
+        argc: 7,
+        op: KernelOp::Mmap,
+    },
+    Service {
+        number: 0x033,
+        name: "NtCreateUserProcess",
+        argc: 11,
+        op: KernelOp::Clone,
+    },
+    Service {
+        number: 0x036,
+        name: "NtDelayExecution",
+        argc: 2,
+        op: KernelOp::ClockGetTime,
+    },
+    Service {
+        number: 0x037,
+        name: "NtDeleteFile",
+        argc: 1,
+        op: KernelOp::Unimplemented,
+    },
+    Service {
+        number: 0x039,
+        name: "NtDeviceIoControlFile",
+        argc: 10,
+        op: KernelOp::Unimplemented,
+    },
+    Service {
+        number: 0x03e,
+        name: "NtDuplicateObject",
+        argc: 7,
+        op: KernelOp::Close,
+    },
+    Service {
+        number: 0x040,
+        name: "NtEnumerateKey",
+        argc: 6,
+        op: KernelOp::Unimplemented,
+    },
+    Service {
+        number: 0x043,
+        name: "NtEnumerateValueKey",
+        argc: 6,
+        op: KernelOp::Unimplemented,
+    },
+    Service {
+        number: 0x04f,
+        name: "NtFsControlFile",
+        argc: 10,
+        op: KernelOp::Unimplemented,
+    },
+    Service {
+        number: 0x055,
+        name: "NtFreeVirtualMemory",
+        argc: 4,
+        op: KernelOp::Munmap,
+    },
+    Service {
+        number: 0x05e,
+        name: "NtGetContextThread",
+        argc: 2,
+        op: KernelOp::Unimplemented,
+    },
+    Service {
+        number: 0x063,
+        name: "NtWaitForSingleObject",
+        argc: 3,
+        op: KernelOp::FutexWait,
+    },
+    Service {
+        number: 0x064,
+        name: "NtWaitForMultipleObjects",
+        argc: 5,
+        op: KernelOp::FutexWait,
+    },
+    Service {
+        number: 0x067,
+        name: "NtMapViewOfSection",
+        argc: 10,
+        op: KernelOp::Mmap,
+    },
+    Service {
+        number: 0x072,
+        name: "NtNotifyChangeKey",
+        argc: 10,
+        op: KernelOp::Unimplemented,
+    },
+    Service {
+        number: 0x075,
+        name: "NtOpenFile",
+        argc: 6,
+        op: KernelOp::Open,
+    },
+    Service {
+        number: 0x078,
+        name: "NtOpenKey",
+        argc: 3,
+        op: KernelOp::Open,
+    },
+    Service {
+        number: 0x08c,
+        name: "NtQueryDirectoryFile",
+        argc: 11,
+        op: KernelOp::Read,
+    },
+    Service {
+        number: 0x08e,
+        name: "NtQueryInformationFile",
+        argc: 5,
+        op: KernelOp::Stat,
+    },
+    Service {
+        number: 0x093,
+        name: "NtQuerySystemInformation",
+        argc: 4,
+        op: KernelOp::Stat,
+    },
+    Service {
+        number: 0x097,
+        name: "NtQueryVirtualMemory",
+        argc: 6,
+        op: KernelOp::Stat,
+    },
+    Service {
+        number: 0x0a2,
+        name: "NtReadFile",
+        argc: 9,
+        op: KernelOp::Read,
+    },
+    Service {
+        number: 0x0b1,
+        name: "NtResumeThread",
+        argc: 2,
+        op: KernelOp::Unimplemented,
+    },
+    Service {
+        number: 0x0b4,
+        name: "NtSetContextThread",
+        argc: 2,
+        op: KernelOp::Unimplemented,
+    },
+    Service {
+        number: 0x0c5,
+        name: "NtTerminateProcess",
+        argc: 2,
+        op: KernelOp::Exit,
+    },
+    Service {
+        number: 0x0c6,
+        name: "NtTerminateThread",
+        argc: 2,
+        op: KernelOp::Exit,
+    },
+    Service {
+        number: 0x0cc,
+        name: "NtUnmapViewOfSection",
+        argc: 2,
+        op: KernelOp::Munmap,
+    },
+    Service {
+        number: 0x0e0,
+        name: "NtWriteFile",
+        argc: 9,
+        op: KernelOp::Write,
+    },
+    Service {
+        number: 0x0e4,
+        name: "NtYieldExecution",
+        argc: 0,
+        op: KernelOp::Unimplemented,
+    },
 ];
 
 pub fn by_number(number: u32) -> Option<&'static Service> {
@@ -155,11 +350,11 @@ pub fn dispatch(number: u32, args: &[u64]) -> Dispatch {
 pub fn from_kernel_errno(errno: i32) -> NtStatus {
     match errno {
         0 => status::SUCCESS,
-        1 | 13 => status::ACCESS_DENIED,       // EPERM, EACCES
-        2 => status::OBJECT_NAME_NOT_FOUND,    // ENOENT
-        9 => status::INVALID_HANDLE,           // EBADF
-        12 => status::NO_MEMORY,               // ENOMEM
-        22 => status::INVALID_PARAMETER,       // EINVAL
+        1 | 13 => status::ACCESS_DENIED,    // EPERM, EACCES
+        2 => status::OBJECT_NAME_NOT_FOUND, // ENOENT
+        9 => status::INVALID_HANDLE,        // EBADF
+        12 => status::NO_MEMORY,            // ENOMEM
+        22 => status::INVALID_PARAMETER,    // EINVAL
         _ => status::NOT_IMPLEMENTED,
     }
 }

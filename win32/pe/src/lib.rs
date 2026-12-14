@@ -206,9 +206,7 @@ fn u32_at(b: &[u8], off: usize) -> Result<u32, PeError> {
 }
 fn u64_at(b: &[u8], off: usize) -> Result<u64, PeError> {
     b.get(off..off + 8)
-        .map(|s| {
-            u64::from_le_bytes([s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]])
-        })
+        .map(|s| u64::from_le_bytes([s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]]))
         .ok_or_else(|| err(format!("u64 out of bounds at 0x{off:x}")))
 }
 
@@ -244,7 +242,9 @@ impl Pe {
         let size_of_optional_header = u16_at(bytes, coff + 16)? as usize;
         let characteristics = u16_at(bytes, coff + 18)?;
         if number_of_sections == 0 || number_of_sections > 96 {
-            return Err(err(format!("implausible section count {number_of_sections}")));
+            return Err(err(format!(
+                "implausible section count {number_of_sections}"
+            )));
         }
 
         let opt = coff + 20;
@@ -294,10 +294,9 @@ impl Pe {
             }
             let mut name = [0u8; 8];
             name.copy_from_slice(&bytes[o..o + 8]);
-            let name = String::from_utf8_lossy(
-                &name[..name.iter().position(|&c| c == 0).unwrap_or(8)],
-            )
-            .into_owned();
+            let name =
+                String::from_utf8_lossy(&name[..name.iter().position(|&c| c == 0).unwrap_or(8)])
+                    .into_owned();
             sections.push(Section {
                 name,
                 virtual_size: u32_at(bytes, o + 8)?,
@@ -532,7 +531,7 @@ mod tests {
         b[0x46..0x48].copy_from_slice(&1u16.to_le_bytes()); // 1 section
         b[0x54..0x56].copy_from_slice(&224u16.to_le_bytes()); // opt header size
         b[0x56..0x58].copy_from_slice(&0x2102u16.to_le_bytes()); // executable|32bit
-        // Optional header (PE32)
+                                                                 // Optional header (PE32)
         let opt = 0x58;
         b[opt..opt + 2].copy_from_slice(&0x10bu16.to_le_bytes());
         b[opt + 16..opt + 20].copy_from_slice(&0x1000u32.to_le_bytes()); // entry
@@ -543,7 +542,7 @@ mod tests {
         b[opt + 60..opt + 64].copy_from_slice(&0x200u32.to_le_bytes());
         b[opt + 68..opt + 70].copy_from_slice(&3u16.to_le_bytes()); // console
         b[opt + 92..opt + 96].copy_from_slice(&16u32.to_le_bytes()); // NumberOfRvaAndSizes
-        // Section table
+                                                                     // Section table
         let sec = opt + 224;
         b[sec..sec + 5].copy_from_slice(b".text");
         b[sec + 8..sec + 12].copy_from_slice(&0x1000u32.to_le_bytes()); // vsize

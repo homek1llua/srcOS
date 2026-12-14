@@ -192,8 +192,8 @@ impl App {
             .get("fs")
             .ok_or_else(|| ManifestError::new("missing [fs] table"))?;
         let isolate = opt_bool(fs_tbl, "fs", "isolate")?.unwrap_or(true);
-        let root = opt_str(fs_tbl, "fs", "root")?
-            .unwrap_or_else(|| format!("~/.srcos/apps/{id}/root"));
+        let root =
+            opt_str(fs_tbl, "fs", "root")?.unwrap_or_else(|| format!("~/.srcos/apps/{id}/root"));
         let lower = opt_str_array(fs_tbl, "fs", "lower")?.unwrap_or_default();
         let bind = opt_bind_array(fs_tbl, "fs", "bind")?.unwrap_or_default();
 
@@ -347,7 +347,10 @@ fn str_array(items: &[String]) -> String {
 /// `isolate = false` spelled `isloate` would be a security bug.
 fn validate_schema(doc: &BTreeMap<String, Table>) -> Result<(), ManifestError> {
     const ALLOWED: &[(&str, &[&str])] = &[
-        ("app", &["id", "name", "personality", "distro", "exec", "args"]),
+        (
+            "app",
+            &["id", "name", "personality", "distro", "exec", "args"],
+        ),
         ("fs", &["isolate", "root", "lower", "bind"]),
         ("display", &["protocol", "integrate"]),
         ("personality.linux", &["loader", "shim"]),
@@ -526,8 +529,7 @@ fn strip_comment(line: &str) -> &str {
 }
 
 fn valid_table_name(name: &str) -> bool {
-    name.split('.')
-        .all(|p| valid_key(p) && !p.is_empty())
+    name.split('.').all(|p| valid_key(p) && !p.is_empty())
 }
 
 fn valid_key(key: &str) -> bool {
@@ -577,9 +579,7 @@ fn parse_string(s: &str) -> Result<String, ManifestError> {
             Some('n') => out.push('\n'),
             Some('r') => out.push('\r'),
             Some('t') => out.push('\t'),
-            Some(other) => {
-                return Err(ManifestError::new(format!("bad escape `\\{other}`")))
-            }
+            Some(other) => return Err(ManifestError::new(format!("bad escape `\\{other}`"))),
             None => return Err(ManifestError::new("trailing backslash")),
         }
     }
@@ -607,9 +607,9 @@ fn parse_inline_table(s: &str) -> Result<Table, ManifestError> {
         if item.is_empty() {
             continue;
         }
-        let (k, v) = item
-            .split_once('=')
-            .ok_or_else(|| ManifestError::new(format!("inline table entry `{item}` missing `=`")))?;
+        let (k, v) = item.split_once('=').ok_or_else(|| {
+            ManifestError::new(format!("inline table entry `{item}` missing `=`"))
+        })?;
         let k = k.trim();
         if !valid_key(k) {
             return Err(ManifestError::new(format!("invalid inline key `{k}`")));
@@ -619,7 +619,7 @@ fn parse_inline_table(s: &str) -> Result<Table, ManifestError> {
     Ok(table)
 }
 
-fn balanced_body<'a>(s: &'a str, open: char, close: char) -> Result<&'a str, ManifestError> {
+fn balanced_body(s: &str, open: char, close: char) -> Result<&str, ManifestError> {
     if !s.starts_with(open) || !s.ends_with(close) || s.len() < 2 {
         return Err(ManifestError::new(format!("expected `{open}...{close}`")));
     }
@@ -674,7 +674,9 @@ fn require_str(t: &Table, table: &str, key: &str) -> Result<String, ManifestErro
 
 fn opt_str(t: &Table, table: &str, key: &str) -> Result<Option<String>, ManifestError> {
     match t.get(key) {
-        Some(v) => v.as_str(&format!("{table}.{key}")).map(|s| Some(s.to_string())),
+        Some(v) => v
+            .as_str(&format!("{table}.{key}"))
+            .map(|s| Some(s.to_string())),
         None => Ok(None),
     }
 }
@@ -731,11 +733,7 @@ fn opt_bind_array(t: &Table, table: &str, key: &str) -> Result<Option<Vec<Bind>>
                     Some(m) => BindMode::parse(m.as_str("bind.mode")?)?,
                     None => BindMode::Ro,
                 };
-                out.push(Bind {
-                    host,
-                    guest,
-                    mode,
-                });
+                out.push(Bind { host, guest, mode });
             }
             Ok(Some(out))
         }
@@ -810,10 +808,7 @@ shim   = "glibc-2.36"
 
     #[test]
     fn default_root_is_derived_from_id() {
-        let text = FIREFOX.replace(
-            "root    = \"~/.srcos/apps/org.mozilla.firefox/root\"",
-            "",
-        );
+        let text = FIREFOX.replace("root    = \"~/.srcos/apps/org.mozilla.firefox/root\"", "");
         let app = App::parse(&text).unwrap();
         assert_eq!(app.fs.root, "~/.srcos/apps/org.mozilla.firefox/root");
     }
@@ -821,13 +816,17 @@ shim   = "glibc-2.36"
     #[test]
     fn rejects_invalid_id() {
         let bad = FIREFOX.replace("org.mozilla.firefox", "firefox");
-        assert!(App::parse(&bad).unwrap_err().message.contains("reverse-DNS"));
+        assert!(App::parse(&bad)
+            .unwrap_err()
+            .message
+            .contains("reverse-DNS"));
     }
 
     #[test]
     fn comments_do_not_eat_string_hashes() {
-        let app = App::parse(&FIREFOX.replace("name        = \"Firefox\"", "name = \"Fire#fox\" # c"))
-            .unwrap();
+        let app =
+            App::parse(&FIREFOX.replace("name        = \"Firefox\"", "name = \"Fire#fox\" # c"))
+                .unwrap();
         assert_eq!(app.name, "Fire#fox");
     }
 

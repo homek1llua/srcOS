@@ -66,7 +66,10 @@ impl Personality {
 
     /// Personalities that speak the Linux syscall ABI directly.
     pub fn is_linux_abi(self) -> bool {
-        matches!(self, Personality::Native | Personality::Linux | Personality::Android)
+        matches!(
+            self,
+            Personality::Native | Personality::Linux | Personality::Android
+        )
     }
 }
 
@@ -459,7 +462,10 @@ pub mod detect {
         if ends_with_ci(path, ".exe") || ends_with_ci(path, ".dll") || ends_with_ci(path, ".msi") {
             return Some((Personality::Win32, Evidence::Extension));
         }
-        if ends_with_ci(path, ".app") || ends_with_ci(path, ".dylib") || ends_with_ci(path, ".macho") {
+        if ends_with_ci(path, ".app")
+            || ends_with_ci(path, ".dylib")
+            || ends_with_ci(path, ".macho")
+        {
             return Some((Personality::Darwin, Evidence::Extension));
         }
         if ends_with_ci(path, ".apk") {
@@ -505,7 +511,9 @@ mod tests {
 
     #[test]
     fn lookup_covers_the_common_surface() {
-        for nr in [SYS_READ, SYS_WRITE, SYS_EXIT, SYS_OPENAT, SYS_STATX, SYS_FUTEX] {
+        for nr in [
+            SYS_READ, SYS_WRITE, SYS_EXIT, SYS_OPENAT, SYS_STATX, SYS_FUTEX,
+        ] {
             assert!(lookup(nr).is_some(), "nr {nr} missing");
         }
         assert!(lookup(9999).is_none());
@@ -514,7 +522,12 @@ mod tests {
     #[test]
     fn write_is_routed_to_the_host() {
         let mut h = Fake::default();
-        let n = dispatch(&mut h, Personality::Linux, SYS_WRITE, [1, 0x1000, 5, 0, 0, 0]);
+        let n = dispatch(
+            &mut h,
+            Personality::Linux,
+            SYS_WRITE,
+            [1, 0x1000, 5, 0, 0, 0],
+        );
         assert_eq!(n, 5);
         assert_eq!(h.out.len(), 5);
     }
@@ -532,7 +545,10 @@ mod tests {
     fn non_linux_personalities_never_reach_linux_numbers() {
         let mut h = Fake::default();
         for p in [Personality::Win32, Personality::Darwin] {
-            assert_eq!(dispatch(&mut h, p, SYS_WRITE, [1, 0, 1, 0, 0, 0]), -errno::ENOSYS);
+            assert_eq!(
+                dispatch(&mut h, p, SYS_WRITE, [1, 0, 1, 0, 0, 0]),
+                -errno::ENOSYS
+            );
         }
         assert!(Personality::Android.is_linux_abi());
     }
@@ -540,8 +556,14 @@ mod tests {
     #[test]
     fn identity_syscalls_are_real() {
         let mut h = Fake::default();
-        assert_eq!(dispatch(&mut h, Personality::Native, SYS_GETPID, [0; 6]), 42);
-        assert_eq!(dispatch(&mut h, Personality::Native, SYS_GETUID, [0; 6]), 1000);
+        assert_eq!(
+            dispatch(&mut h, Personality::Native, SYS_GETPID, [0; 6]),
+            42
+        );
+        assert_eq!(
+            dispatch(&mut h, Personality::Native, SYS_GETUID, [0; 6]),
+            1000
+        );
     }
 }
 
@@ -621,12 +643,18 @@ mod detect_tests {
             detect("/apps/Firefox.app", b""),
             Some((Personality::Darwin, Evidence::Extension))
         );
-        assert_eq!(from_path("x.apk"), Some((Personality::Android, Evidence::Extension)));
+        assert_eq!(
+            from_path("x.apk"),
+            Some((Personality::Android, Evidence::Extension))
+        );
     }
 
     #[test]
     fn manifests_are_not_guessed() {
-        assert_eq!(detect("/apps/firefox.srcapp", b"[app]\nid = \"x.y\"\n"), None);
+        assert_eq!(
+            detect("/apps/firefox.srcapp", b"[app]\nid = \"x.y\"\n"),
+            None
+        );
     }
 
     #[test]

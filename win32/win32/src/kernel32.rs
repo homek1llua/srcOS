@@ -161,19 +161,21 @@ fn close(handle: usize) -> bool {
     TABLE.lock().unwrap().map.remove(&handle).is_some()
 }
 
-fn with_file<R>(handle: usize, f: impl FnOnce(&mut File) -> io::Result<R>) -> Option<io::Result<R>> {
+fn with_file<R>(
+    handle: usize,
+    f: impl FnOnce(&mut File) -> io::Result<R>,
+) -> Option<io::Result<R>> {
     let mut t = TABLE.lock().unwrap();
-    match t.map.get_mut(&handle) {
-        Some(Kind::File(file)) => Some(f(file)),
-        None => None,
-    }
+    t.map.get_mut(&handle).map(|Kind::File(file)| f(file))
 }
 
 pub fn open_file(path: &PathBuf, access: u32, disposition: u32) -> io::Result<usize> {
     let read = access & GENERIC_READ != 0;
     let write = access & GENERIC_WRITE != 0 || access & FILE_APPEND_DATA != 0;
     let mut opts = OpenOptions::new();
-    opts.read(read || !write).write(write).append(access & FILE_APPEND_DATA != 0);
+    opts.read(read || !write)
+        .write(write)
+        .append(access & FILE_APPEND_DATA != 0);
 
     match disposition {
         CREATE_NEW => {
@@ -191,7 +193,12 @@ pub fn open_file(path: &PathBuf, access: u32, disposition: u32) -> io::Result<us
         TRUNCATE_EXISTING => {
             opts.write(true).truncate(true);
         }
-        _ => return Err(io::Error::new(io::ErrorKind::InvalidInput, "bad disposition")),
+        _ => {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "bad disposition",
+            ))
+        }
     };
     opts.open(path).map(|f| insert(Kind::File(f)))
 }
@@ -235,7 +242,10 @@ pub fn virtual_alloc(size: usize) -> Option<usize> {
     if ptr.is_null() {
         return None;
     }
-    ALLOCS.lock().unwrap().insert(ptr as usize, Allocation { ptr, layout });
+    ALLOCS
+        .lock()
+        .unwrap()
+        .insert(ptr as usize, Allocation { ptr, layout });
     Some(ptr as usize)
 }
 

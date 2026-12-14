@@ -54,7 +54,9 @@ pub fn map(pe: &Pe, bytes: &[u8], base: u64) -> Result<MappedImage, LoadError> {
     let mut image = vec![0u8; image_size];
 
     // 1. Headers.
-    let headers = (pe.size_of_headers as usize).min(bytes.len()).min(image_size);
+    let headers = (pe.size_of_headers as usize)
+        .min(bytes.len())
+        .min(image_size);
     image[..headers].copy_from_slice(&bytes[..headers]);
 
     // 2. Sections.
@@ -98,7 +100,14 @@ pub fn map(pe: &Pe, bytes: &[u8], base: u64) -> Result<MappedImage, LoadError> {
         let delta = base.wrapping_sub(pe.image_base);
         let dir = pe.data_dirs[5];
         if dir.virtual_address != 0 {
-            apply_relocations(&mut image, pe, dir.virtual_address, delta, &mut relocations_applied, &mut relocation_skipped)?;
+            apply_relocations(
+                &mut image,
+                pe,
+                dir.virtual_address,
+                delta,
+                &mut relocations_applied,
+                &mut relocation_skipped,
+            )?;
         } else if !mapped.iter().all(|s| s.name == ".text") {
             return Err(err("image needs relocation but has no .reloc directory"));
         }

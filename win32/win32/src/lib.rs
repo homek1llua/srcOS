@@ -151,15 +151,15 @@ pub struct Export {
 }
 
 const fn staged(dll: Dll, name: &'static str, args: u8) -> Export {
-    Export { dll, name, args, shim: Shim::Staged }
+    Export {
+        dll,
+        name,
+        args,
+        shim: Shim::Staged,
+    }
 }
 
-const fn implemented(
-    dll: Dll,
-    name: &'static str,
-    args: u8,
-    f: fn(&[u64]) -> u64,
-) -> Export {
+const fn implemented(dll: Dll, name: &'static str, args: u8, f: fn(&[u64]) -> u64) -> Export {
     Export {
         dll,
         name,
@@ -201,7 +201,12 @@ pub const EXPORTS: &[Export] = &[
         kernel32::set_last_error_shim,
     ),
     implemented(Dll::Kernel32, "Sleep", 1, kernel32::sleep),
-    implemented(Dll::Kernel32, "VirtualAlloc", 4, kernel32::virtual_alloc_shim),
+    implemented(
+        Dll::Kernel32,
+        "VirtualAlloc",
+        4,
+        kernel32::virtual_alloc_shim,
+    ),
     implemented(Dll::Kernel32, "VirtualFree", 3, kernel32::virtual_free_shim),
     implemented(Dll::Kernel32, "WriteFile", 5, kernel32::write_file),
     staged(Dll::User32, "CreateWindowExW", 12),
@@ -229,9 +234,7 @@ pub const EXPORTS: &[Export] = &[
 /// Resolve an import the way the loader will: by DLL and by exported name.
 pub fn resolve(dll: &str, name: &str) -> Option<&'static Export> {
     let dll = Dll::from_name(dll)?;
-    EXPORTS
-        .iter()
-        .find(|e| e.dll == dll && e.name == name)
+    EXPORTS.iter().find(|e| e.dll == dll && e.name == name)
 }
 
 /// Total number of functions in the declared surface (implemented + staged).
@@ -266,10 +269,7 @@ mod tests {
 
     #[test]
     fn table_is_sorted_for_binary_search() {
-        let keys: Vec<(u8, &str)> = EXPORTS
-            .iter()
-            .map(|e| (e.dll as u8, e.name))
-            .collect();
+        let keys: Vec<(u8, &str)> = EXPORTS.iter().map(|e| (e.dll as u8, e.name)).collect();
         let mut sorted = keys.clone();
         sorted.sort_unstable();
         assert_eq!(keys, sorted);
@@ -290,10 +290,7 @@ mod tests {
             Win32Error::from_ntstatus(st::OBJECT_NAME_NOT_FOUND),
             Win32Error::FileNotFound
         );
-        assert_eq!(
-            Win32Error::from_ntstatus(st::ACCESS_DENIED).as_dword(),
-            5
-        );
+        assert_eq!(Win32Error::from_ntstatus(st::ACCESS_DENIED).as_dword(), 5);
     }
 
     #[test]
