@@ -118,22 +118,24 @@ then
 fi
 
 # Hand the early mounts to the new root. /run carries the upper/work dirs the
-# overlay is already referencing; moving it keeps that reference valid.
-mkdir -p /newroot/dev /newroot/proc /newroot/sys /newroot/run
-mount --move /dev /newroot/dev
-mount --move /proc /newroot/proc
-mount --move /sys /newroot/sys
-mount --move /run /newroot/run
-
-    # The media mount is no longer needed once the squashfs is attached; the
-    # loop device keeps the backing file open, so detach lazily.
-    umount -l /mnt/media 2>/dev/null || true
+# The media mount is no longer needed once the squashfs is attached; the
+# loop device keeps the backing file open, so detach lazily.
+umount -l /mnt/media 2>/dev/null || true
 
 msg "switching to /newroot"
+mkdir -p /newroot/dev /newroot/proc /newroot/sys /newroot/run
 if [ -x /newroot/usr/lib/systemd/systemd ]; then
+    mount --move /dev /newroot/dev
+    mount --move /proc /newroot/proc
+    mount --move /sys /newroot/sys
+    mount --move /run /newroot/run
     exec switch_root /newroot /usr/lib/systemd/systemd --system
 fi
 if [ -x /newroot/sbin/init ]; then
+    mount --move /dev /newroot/dev
+    mount --move /proc /newroot/proc
+    mount --move /sys /newroot/sys
+    mount --move /run /newroot/run
     exec switch_root /newroot /sbin/init
 fi
 # Minimal/no-packages image: keep the initramfs busybox and give a shell.
