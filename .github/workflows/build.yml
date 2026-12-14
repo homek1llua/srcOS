@@ -47,10 +47,12 @@ jobs:
           set -euxo pipefail
           mkdir -p /tmp/limine
           base="https://raw.githubusercontent.com/limine-bootloader/limine/v8.x-binary"
-          for f in limine-bios.sys limine-bios-cd.bin limine-uefi-cd.bin BOOTX64.EFI; do
+          for f in limine-bios.sys limine-bios-cd.bin limine-uefi-cd.bin BOOTX64.EFI limine.c limine-bios-hdd.h; do
             curl -fL --retry 3 -o "/tmp/limine/$f" "$base/$f"
           done
+          cc -O2 -pipe -std=c99 -Wall -Wextra -o /tmp/limine/limine /tmp/limine/limine.c
           echo "LIMINE_DIR=/tmp/limine" >> "$GITHUB_ENV"
+          echo "/tmp/limine" >> "$GITHUB_PATH"
       - name: Build kernel
         run: |
           set -euxo pipefail
