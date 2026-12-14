@@ -11,7 +11,7 @@ set -uo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/.." && pwd)
-cd "$ROOT"
+cd "$ROOT" || exit 1
 
 FAST=0
 for arg in "$@"; do

@@ -84,7 +84,6 @@ if [ -z "$SQUASHFS" ]; then
     for dev in /dev/sr0 /dev/cdrom /dev/vd* /dev/sd* /dev/nvme*n*; do
         [ -b "$dev" ] || continue
         if try_media "$dev" /mnt/media; then
-            media=/mnt/media
             break
         fi
     done

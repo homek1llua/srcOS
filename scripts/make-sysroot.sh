@@ -34,7 +34,6 @@
 
 set -euo pipefail
 
-ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 PREFIX=${SRCOS_PREFIX:-/opt/srcOS}
 DEST_ROOT=$PREFIX/sysroots
 PRINT_URL=0
@@ -199,7 +198,7 @@ if [ ! -e "$TREE/lib64/ld-linux-x86-64.so.2" ] \
 fi
 
 # Device nodes are created by the running system, never shipped in a sysroot.
-rm -rf "$TREE/dev" "$TREE/proc" "$TREE/sys" "$TREE/tmp"
+rm -rf "${TREE:?}/dev" "${TREE:?}/proc" "${TREE:?}/sys" "${TREE:?}/tmp"
 mkdir -p "$TREE/dev" "$TREE/proc" "$TREE/sys" "$TREE/tmp"
 chmod 1777 "$TREE/tmp"
 

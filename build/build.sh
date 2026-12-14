@@ -198,7 +198,6 @@ rootfs_packages() {
     fi
     need git make gcc g++ pkg-config tar xz zstd bison gawk perl python3
     say "building packages from build/packages/manifest.txt"
-    local seen=()
     while IFS= read -r line; do
         line=${line%%#*}
         line=$(printf '%s' "$line" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
