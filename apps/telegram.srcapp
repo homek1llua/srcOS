@@ -1,0 +1,14 @@
+# An Android app, run by Waydroid under srcOS's Android personality.
+[app]
+id          = "org.telegram.messenger"
+name        = "Telegram"
+personality = "android"
+exec        = "org.telegram.messenger"
+
+[fs]
+isolate = true
+root    = "~/.srcos/apps/org.telegram.messenger/root"
+
+[display]
+protocol  = "wayland"
+integrate = "kde"

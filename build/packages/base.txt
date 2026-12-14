@@ -1,0 +1,40 @@
+# srcOS base system packages.
+#
+# Format: name|version|source|sha256|kind
+# Order is build order. Every sha256 is "-" (unpinned) in this tree because the
+# hashes are release-specific and must be verified when a release is cut; run
+#   scripts/pin-sources.sh
+# on a networked host to fill them in. package.sh warns for every unpinned
+# package, so this cannot silently ship.
+#
+# Nothing here comes from a distro's binary repository: these are upstream
+# tarballs built into /usr by build/package.sh.
+#
+# glibc comes first because every other package in this file links against it
+# at runtime. It is built from upstream source (see packages/scripts/glibc.sh),
+# not copied from the build host or from a distro package.
+glibc|2.44|https://ftpmirror.gnu.org/glibc/glibc-2.44.tar.xz|-|custom
+
+zlib|1.3.1|https://zlib.net/fossils/zlib-1.3.1.tar.gz|-|make
+xz|5.6.2|https://tukaani.org/xz/xz-5.6.2.tar.gz|-|autotools
+zstd|1.5.6|https://github.com/facebook/zstd/releases/download/v1.5.6/zstd-1.5.6.tar.gz|-|make
+ncurses|6.5|https://invisible-island.net/ncurses/archive/ncurses-6.5.tar.gz|-|autotools
+readline|8.2|https://ftpmirror.gnu.org/readline/readline-8.2.tar.gz|-|autotools
+pcre2|10.44|https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.44/pcre2-10.44.tar.gz|-|autotools
+libcap|2.70|https://mirrors.edge.kernel.org/pub/linux/libs/security/linux-privs/libcap2/libcap-2.70.tar.xz|-|make
+libseccomp|2.5.5|https://github.com/seccomp/libseccomp/releases/download/v2.5.5/libseccomp-2.5.5.tar.gz|-|autotools
+util-linux|2.40.2|https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-2.40.2.tar.xz|-|autotools
+kmod|33|https://mirrors.edge.kernel.org/pub/linux/utils/kernel/kmod/kmod-33.tar.xz|-|meson
+dbus|1.14.10|https://dbus.freedesktop.org/releases/dbus/dbus-1.14.10.tar.xz|-|meson
+systemd|256.5|https://github.com/systemd/systemd/archive/refs/tags/v256.5.tar.gz|-|meson
+bash|5.2.37|https://ftpmirror.gnu.org/bash/bash-5.2.37.tar.gz|-|autotools
+coreutils|9.5|https://ftpmirror.gnu.org/coreutils/coreutils-9.5.tar.xz|-|autotools
+sed|4.9|https://ftpmirror.gnu.org/sed/sed-4.9.tar.xz|-|autotools
+grep|3.11|https://ftpmirror.gnu.org/grep/grep-3.11.tar.xz|-|autotools
+findutils|4.10.0|https://ftpmirror.gnu.org/findutils/findutils-4.10.0.tar.xz|-|autotools
+tar|1.35|https://ftpmirror.gnu.org/tar/tar-1.35.tar.xz|-|autotools
+gzip|1.13|https://ftpmirror.gnu.org/gzip/gzip-1.13.tar.xz|-|autotools
+less|661|https://greenwoodsoftware.com/less/less-661.tar.gz|-|autotools
+procps-ng|4.0.4|https://sourceforge.net/projects/procps-ng/files/Production/procps-ng-4.0.4.tar.xz/download|-|autotools
+psmisc|23.7|https://sourceforge.net/projects/psmisc/files/psmisc/psmisc-23.7.tar.xz/download|-|autotools
+iproute2|6.10.0|https://mirrors.edge.kernel.org/pub/linux/utils/net/iproute2/iproute2-6.10.0.tar.xz|-|make

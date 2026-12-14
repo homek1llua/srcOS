@@ -1,0 +1,25 @@
+# srcOS graphics, input and audio stack.
+#
+# This is the part of the desktop that must exist before Plasma can start:
+# DRM/GBM, evdev/libinput, xkb, fonts, Mesa, PipeWire. Plasma itself is built by
+# build/desktop.sh with KDE's own `kde-builder`, because its module graph is
+# maintained upstream and re-encoding it here would rot immediately.
+#
+# Format: name|version|source|sha256|kind
+
+libdrm|2.4.122|https://dri.freedesktop.org/libdrm/libdrm-2.4.122.tar.xz|-|meson
+libevdev|1.13.2|https://freedesktop.org/software/libevdev/libevdev-1.13.2.tar.xz|-|meson
+libinput|1.26.2|https://gitlab.freedesktop.org/libinput/libinput/-/releases/1.26.2/downloads/libinput-1.26.2.tar.xz|-|meson
+libxkbcommon|1.7.0|https://xkbcommon.org/download/libxkbcommon-1.7.0.tar.xz|-|meson
+wayland|1.23.1|https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.23.1/downloads/wayland-1.23.1.tar.xz|-|meson
+wayland-protocols|1.37|https://gitlab.freedesktop.org/wayland/wayland-protocols/-/releases/1.37/downloads/wayland-protocols-1.37.tar.xz|-|meson
+pixman|0.43.4|https://cairographics.org/releases/pixman-0.43.4.tar.gz|-|meson
+freetype|2.13.3|https://download.savannah.gnu.org/releases/freetype/freetype-2.13.3.tar.xz|-|meson
+harfbuzz|10.0.1|https://github.com/harfbuzz/harfbuzz/releases/download/10.0.1/harfbuzz-10.0.1.tar.xz|-|meson
+fontconfig|2.15.0|https://www.freedesktop.org/software/fontconfig/release/fontconfig-2.15.0.tar.xz|-|meson
+cairo|1.18.2|https://cairographics.org/releases/cairo-1.18.2.tar.xz|-|meson
+mesa|24.2.3|https://archive.mesa3d.org/mesa-24.2.3.tar.xz|-|meson
+vulkan-loader|1.3.290|https://github.com/KhronosGroup/Vulkan-Loader/archive/refs/tags/v1.3.290.tar.gz|-|cmake
+pipewire|1.2.3|https://gitlab.freedesktop.org/pipewire/pipewire/-/releases/1.2.3/downloads/pipewire-1.2.3.tar.gz|-|meson
+wireplumber|0.5.6|https://gitlab.freedesktop.org/pipewire/wireplumber/-/releases/0.5.6/downloads/wireplumber-0.5.6.tar.bz2|-|meson
+seatd|0.8.0|https://git.sr.ht/~kennylevinsen/seatd/archive/0.8.0.tar.gz|-|meson

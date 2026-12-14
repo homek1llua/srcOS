@@ -1,0 +1,91 @@
+#!/bin/sh
+# srcOS <-> Darling glue for the `darwin` personality.
+#
+# The runtime execs this wrapper as:
+#
+#     /opt/srcOS/libexec/srcos-darling shell /Applications/Foo.app/Contents/MacOS/Foo
+#
+# and users can call it directly. It deliberately does very little: install
+# bundles through the runtime, pick a per-app prefix, then hand control to
+# upstream Darling. All the hard work (Mach-O, dyld, libSystem, frameworks) is
+# Darling's.
+set -eu
+
+DARLING_BIN=${DARLING_BIN:-/opt/srcOS/personalities/darwin/usr/bin/darling}
+SRCOS_RUNTIME=${SRCOS_RUNTIME:-/opt/srcOS/bin/srcos-runtime}
+
+# Optional site overrides. Keep it a file rather than the environment so a
+# login session and a launcher see the same configuration.
+if [ -r /etc/srcos/darling.conf ]; then
+    # shellcheck disable=SC1091
+    . /etc/srcos/darling.conf
+fi
+
+# One Darling prefix per app. HOME is already private to the app root, so the
+# prefix inherits that isolation for free and persists in the app's writable
+# overlay. DPREFIX is what Darling itself reads.
+: "${DPREFIX:=${HOME}/.darling}"
+export DPREFIX
+
+usage() {
+    cat <<'EOF'
+usage: srcos-darling <command> [args...]
+
+  register <App.app>...   install macOS bundles as isolated srcOS apps
+  open <file|srcos://...> install (if needed) and launch through srcOS
+  shell <binary> [args]   run a Mach-O binary inside this app's prefix
+  status                  show the Darling install and prefix in use
+
+Anything else is passed to `darling shell`.
+EOF
+}
+
+need_darling() {
+    if [ ! -x "$DARLING_BIN" ]; then
+        echo "srcos-darling: Darling is not installed at $DARLING_BIN" >&2
+        echo "  build it with: $SRCOS_RUNTIME doctor   (see integrations/darling/README.md)" >&2
+        exit 127
+    fi
+}
+
+case "${1:-}" in
+    ""|-h|--help|help)
+        usage
+        ;;
+    register)
+        shift
+        if [ "$#" -eq 0 ]; then
+            echo "srcos-darling: register needs at least one .app bundle" >&2
+            exit 2
+        fi
+        for app in "$@"; do
+            "$SRCOS_RUNTIME" install "$app"
+        done
+        ;;
+    open)
+        shift
+        if [ "$#" -eq 0 ]; then
+            echo "srcos-darling: open needs a file or URI" >&2
+            exit 2
+        fi
+        "$SRCOS_RUNTIME" open "$1"
+        ;;
+    shell|run)
+        shift
+        need_darling
+        exec "$DARLING_BIN" shell "$@"
+        ;;
+    status)
+        printf 'darling   %s\n' "$DARLING_BIN"
+        printf 'prefix    %s\n' "$DPREFIX"
+        if [ -x "$DARLING_BIN" ]; then
+            printf 'state     installed\n'
+        else
+            printf 'state     missing (the darwin personality cannot start apps)\n'
+        fi
+        ;;
+    *)
+        need_darling
+        exec "$DARLING_BIN" shell "$@"
+        ;;
+esac

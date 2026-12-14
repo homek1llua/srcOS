@@ -1,0 +1,10 @@
+[package]
+name = "srcnt"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "NT system-service surface for the srcOS Windows personality"
+
+[lib]
+name = "srcnt"
+path = "src/lib.rs"

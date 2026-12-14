@@ -1,0 +1,32 @@
+# srcOS app manifest template. `scripts/new-app.sh` fills in the placeholders.
+#
+# The parser is strict: unknown keys and tables are errors, so this file only
+# uses fields the runtime actually understands. Delete optional lines you do
+# not need rather than guessing new ones.
+
+[app]
+id          = "@ID@"
+name        = "@NAME@"
+personality = "@PERSONALITY@"
+exec        = "@EXEC@"
+# args      = ["--new-instance"]
+
+# Linux-family apps only: which sysroot/shim set to run against.
+# distro    = "debian:bookworm"
+
+[fs]
+isolate = true
+root    = "~/.srcos/apps/@ID@/root"
+# lower   = ["sysroot:debian:bookworm"]
+# bind = [
+#   { host = "~/Downloads", guest = "/home/user/Downloads", mode = "rw" },
+#   { host = "~/Pictures",  guest = "/home/user/Pictures",  mode = "ro" },
+# ]
+
+[display]
+protocol  = "wayland"
+integrate = "kde"
+
+# [personality.linux]
+# loader = "lib64/ld-linux-x86-64.so.2"
+# shim   = "glibc-2.36"

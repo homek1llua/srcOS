@@ -1,0 +1,39 @@
+# KDE Builder configuration used by build/desktop.sh.
+#
+# This is a *starting point*: KDE Builder writes its own config and prompts for
+# missing modules on first run. srcOS only needs the Plasma desktop plus the
+# apps in the list below; everything else stays unbuilt.
+#
+#   kde-builder --rc-file build/kde-builderrc
+#
+# Paths are relative to $HOME unless overridden on the command line; build.sh
+# passes --install-dir, --source-dir and --build-dir explicitly.
+
+global
+    branch-group kf6-qt6
+    cmake-options -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX=/usr
+    make-options -j4
+    # Plasma needs a working Qt and KF6; kde-builder orders them for us.
+    include-dependencies true
+end global
+
+# The session itself.
+module-set plasma
+    repository kde-projects
+    use-modules plasma-desktop plasma-workspace kwin sddm-kcm plasma-nm \
+                plasma-pa plasma-systemmonitor systemsettings
+end module-set
+
+# The parts of KDE the srcOS integration is written against.
+module-set srcos-kde
+    repository kde-projects
+    use-modules kdecoration breeze-icons plasma-wayland-protocols \
+                extra-cmake-modules kf6-kirigami kf6-kpackage kf6-ksvg
+end module-set
+
+# Everyday apps a fresh desktop needs to be usable without a terminal.
+module-set srcos-apps
+    repository kde-projects
+    use-modules dolphin konsole kate ark gwenview okular spectacle \
+                kdeconnect-kde
+end module-set

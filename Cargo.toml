@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = [
+    "runtime/srcapp",
+    "runtime/srcos-runtime",
+    "win32/pe",
+    "win32/ntdll",
+    "win32/win32",
+    "branding/fastfetch",
+]
+exclude = ["kernel"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://example.invalid/srcos"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"

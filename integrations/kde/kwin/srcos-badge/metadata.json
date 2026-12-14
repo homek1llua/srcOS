@@ -1,0 +1,18 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "srcOS"
+      }
+    ],
+    "Description": "Correlates srcOS personality windows with the session broker and keeps their identity visible to the desktop.",
+    "EnabledByDefault": true,
+    "Icon": "srcos",
+    "Id": "srcos-badge",
+    "License": "MIT",
+    "Name": "srcOS Window Bindings",
+    "Version": "0.1.0"
+  },
+  "X-Plasma-API": "javascript",
+  "X-Plasma-MainScript": "code/main.js"
+}

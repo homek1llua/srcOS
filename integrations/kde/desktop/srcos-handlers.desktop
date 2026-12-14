@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=srcOS Program
+Name[de]=srcOS-Programm
+Comment=Install (if needed) and run a program in its own srcOS sandbox
+Exec=/opt/srcOS/bin/srcos-open %U
+TryExec=/opt/srcOS/bin/srcos-open
+Icon=srcos
+Terminal=false
+NoDisplay=true
+StartupNotify=true
+Categories=Utility;
+MimeType=application/x-ms-dos-executable;application/vnd.microsoft.portable-executable;application/x-mach-binary;application/vnd.android.package-archive;application/x-srcos-app;x-scheme-handler/srcos;

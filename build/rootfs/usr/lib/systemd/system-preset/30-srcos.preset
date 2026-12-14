@@ -1,0 +1,15 @@
+# srcOS systemd preset.
+#
+# Only units that every installed system can expect are enabled. Anything
+# hardware- or image-specific (display manager variant, GPU stack) is enabled
+# by the package that ships it or by first boot.
+enable sddm.service
+enable NetworkManager.service
+enable bluetooth.service
+enable systemd-timesyncd.service
+enable systemd-resolved.service
+enable fstrim.timer
+
+# The live ISO does not need these, and a failed unit on every boot is noise.
+disable systemd-firstboot.service
+disable systemd-homed.service

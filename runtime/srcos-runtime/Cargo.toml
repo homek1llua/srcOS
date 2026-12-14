@@ -1,0 +1,20 @@
+[package]
+name = "srcos-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "srcos-runtime"
+path = "src/main.rs"
+
+[dependencies]
+srcapp = { path = "../srcapp" }
+# Detection lives in the kernel's ABI crate, so the desktop installer, the
+# kernel and the boot log can never disagree about what a file is.
+srcabi = { path = "../../kernel/abi" }
+# `doctor` reports how much of the declared Win32 surface has real bodies.
+srcwin = { path = "../../win32/win32" }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

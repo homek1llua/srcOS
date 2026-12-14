@@ -1,0 +1,14 @@
+[package]
+name = "srcwin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Win32 API shims and PE image mapper for the srcOS Windows personality"
+
+[lib]
+name = "srcwin"
+path = "src/lib.rs"
+
+[dependencies]
+pe = { path = "../pe" }
+srcnt = { path = "../ntdll" }

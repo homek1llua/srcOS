@@ -1,0 +1,18 @@
+# Optional personality runtimes.
+#
+# NOT included by manifest.txt: each one needs a source checkout and its own
+# long build, and both upstreams change faster than an OS release. They are
+# listed so the versions srcOS tests against are recorded somewhere.
+#
+# Darling:   built from source into /opt/srcOS/personalities/darwin.
+#            See integrations/darling/README.md. The source is a git tree, not
+#            a release tarball, so `kind=custom` with SRCOS_PACKAGE_SCRIPT is
+#            the only honest entry.
+# Waydroid:  Python + a prebuilt Android image. Install it with the upstream
+#            instructions into /opt/srcOS/personalities/android; srcOS owns only
+#            the wrapper (integrations/waydroid/).
+#
+# Format: name|version|source|sha256|kind
+
+darling|0.1.20240910|https://github.com/darlinghq/darling/archive/refs/heads/master.tar.gz|-|custom
+waydroid|1.4.3|https://github.com/waydroid/waydroid/archive/refs/tags/1.4.3.tar.gz|-|custom

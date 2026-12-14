@@ -1,0 +1,23 @@
+[Unit]
+Description=srcOS Android runtime (Waydroid session)
+Documentation=file:///opt/srcOS/share/doc/waydroid/README.md
+PartOf=graphical-session.target
+After=graphical-session.target
+# Waydroid's own system service starts the container; this unit owns the
+# per-desktop session that binds it to the user's Wayland/PipeWire session.
+Requires=dbus.socket
+After=dbus.socket
+
+[Service]
+Type=simple
+ExecStartPre=-/usr/bin/waydroid container start
+ExecStart=/opt/srcOS/bin/srcos-waydroid session
+ExecStop=/opt/srcOS/bin/srcos-waydroid stop
+Restart=on-failure
+RestartSec=5
+# The session needs the user's display, but nothing else from the host.
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=graphical-session.target

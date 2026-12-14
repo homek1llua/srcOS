@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  srcOS session broker D-Bus API.
+
+  The interface is the contract between srcosd (owner of the app registry and
+  window lifecycle) and its clients: the Plasma plasmoid, the KWin script, the
+  `srcos://` handler, and KRunner. It is versioned separately from the OS.
+
+  Design notes live in README.md next to this file. Nothing here is a promise
+  that the daemon exists yet: `srcos-runtime` works without it, and srcosd is
+  the coordination layer that adds window correlation, one-instance launches
+  and shared clipboard handoff.
+
+  Install to: /usr/share/dbus-1/interfaces/org.srcos.Session1.xml
+-->
+<node name="/org/srcos/Session">
+  <interface name="org.srcos.Session1">
+
+    <!-- Launching ------------------------------------------------------- -->
+
+    <!-- Launch an installed app. `argv` is appended to the manifest's args.
+         `hints` may contain: "new-instance" (b), "desktop-startup-id" (s),
+         "workspace" (u). Returns the leader PID on the host. -->
+    <method name="Launch">
+      <arg name="app_id" type="s" direction="in"/>
+      <arg name="argv" type="as" direction="in"/>
+      <arg name="hints" type="a{sv}" direction="in"/>
+      <arg name="pid" type="u" direction="out"/>
+    </method>
+
+    <!-- Install a program file and return its app id. Equivalent to
+         `srcos-runtime install`; kept here so the plasmoid never needs to
+         shell out with user-provided paths. -->
+    <method name="Install">
+      <arg name="path" type="s" direction="in"/>
+      <arg name="app_id" type="s" direction="out"/>
+    </method>
+
+    <!-- Dismiss every window of an app, then stop it. -->
+    <method name="Quit">
+      <arg name="app_id" type="s" direction="in"/>
+    </method>
+
+    <!-- URIs ------------------------------------------------------------- -->
+
+    <!-- Handles srcos://app/<id>, srcos://file/<path> and file:// URIs.
+         Returns the pid of the launched app, or 0 for a pure file handoff. -->
+    <method name="OpenUri">
+      <arg name="uri" type="s" direction="in"/>
+      <arg name="pid" type="u" direction="out"/>
+    </method>
+
+    <!-- Registry --------------------------------------------------------- -->
+
+    <!-- JSON array, same shape as `srcos-runtime apps --json`. -->
+    <method name="ListApps">
+      <arg name="apps_json" type="s" direction="out"/>
+    </method>
+
+    <!-- Window correlation ----------------------------------------------- -->
+
+    <!-- Called by the KWin script when a window with a srcos-* app id appears
+         and by `srcos-runtime` when it can announce the window itself. -->
+    <method name="RegisterWindow">
+      <arg name="window_id" type="s" direction="in"/>
+      <arg name="app_id" type="s" direction="in"/>
+      <arg name="personality" type="s" direction="in"/>
+    </method>
+
+    <method name="UnregisterWindow">
+      <arg name="window_id" type="s" direction="in"/>
+    </method>
+
+    <!-- Empty string when the window is not a srcOS app. -->
+    <method name="PersonalityForWindow">
+      <arg name="window_id" type="s" direction="in"/>
+      <arg name="personality" type="s" direction="out"/>
+    </method>
+
+    <!-- Clipboard/file handoff ------------------------------------------- -->
+
+    <!-- Copy a file from one app's root into another's Downloads bind. The
+         source path must be inside the source app's sandbox; srcosd performs
+         the copy with its own privileges, never a path from an untrusted app. -->
+    <method name="ShareFile">
+      <arg name="source_app" type="s" direction="in"/>
+      <arg name="source_path" type="s" direction="in"/>
+      <arg name="target_app" type="s" direction="in"/>
+      <arg name="target_name" type="s" direction="in"/>
+    </method>
+
+    <!-- Session ---------------------------------------------------------- -->
+
+    <method name="Shutdown"/>
+
+    <property name="Version" type="s" access="read"/>
+    <property name="SocketPath" type="s" access="read"/>
+
+    <signal name="AppStarted">
+      <arg name="app_id" type="s"/>
+      <arg name="pid" type="u"/>
+      <arg name="personality" type="s"/>
+    </signal>
+
+    <signal name="AppExited">
+      <arg name="app_id" type="s"/>
+      <arg name="status" type="i"/>
+    </signal>
+
+    <signal name="WindowTagged">
+      <arg name="window_id" type="s"/>
+      <arg name="app_id" type="s"/>
+      <arg name="personality" type="s"/>
+    </signal>
+
+    <signal name="AppsChanged"/>
+  </interface>
+</node>

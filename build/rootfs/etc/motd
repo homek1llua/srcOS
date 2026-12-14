@@ -1,0 +1,11 @@
+Welcome to srcOS 0.1.0 "Lattice".
+
+One userspace, many ABIs. Installed programs run in their own filesystem:
+
+  srcos-runtime list                 installed apps
+  srcos-runtime apps                 inventory (also what the desktop shows)
+  srcos-runtime plan  <app.srcapp>   inspect the sandbox without running it
+  srcos-runtime open  <file>         install (if needed) and launch
+
+Open a .exe, .app or .apk and it is installed like any other app.
+Documentation: /opt/srcOS/share/doc/srcos-docs/architecture.md

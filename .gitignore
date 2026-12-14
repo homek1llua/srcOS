@@ -1,0 +1,14 @@
+# build outputs
+/build/out/
+/dist/
+/target/
+**/target/
+*.iso
+*.cpio
+*.cpio.zst
+*.squashfs
+*.part
+
+.DS_Store
+Thumbs.db
+*.swp

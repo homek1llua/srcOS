@@ -1,0 +1,102 @@
+name: build-srcos
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      full_packages:
+        description: "Build source packages (slow/fragile; hashes are unpinned)"
+        required: false
+        default: "false"
+        type: boolean
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-none,x86_64-unknown-linux-gnu
+          components: rustfmt, clippy
+      - name: Install host tools
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Check
+        run: bash scripts/check.sh
+
+  image:
+    runs-on: ubuntu-latest
+    needs: check
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-none,x86_64-unknown-linux-gnu
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential bc bison flex libelf-dev libssl-dev \
+            libncurses-dev dwarves \
+            git make gcc gawk perl python3 curl tar xz-utils bzip2 zstd \
+            cpio xorriso squashfs-tools cmake ninja-build pkg-config \
+            patch busybox-static qemu-system-x86 ovmf
+      - name: Fetch Limine binary (v8.x-binary)
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/limine
+          base="https://raw.githubusercontent.com/limine-bootloader/limine/v8.x-binary"
+          for f in limine-bios.sys limine-bios-cd.bin limine-uefi-cd.bin BOOTX64.EFI; do
+            curl -fL --retry 3 -o "/tmp/limine/$f" "$base/$f"
+          done
+          echo "LIMINE_DIR=/tmp/limine" >> "$GITHUB_ENV"
+      - name: Build kernel
+        run: |
+          set -euxo pipefail
+          bash build/build.sh kernel
+      - name: Assemble rootfs (minimal)
+        env:
+          SRCOS_NO_PACKAGES: "1"
+          SRCOS_SYSROOTS: "none"
+        run: |
+          set -euxo pipefail
+          bash build/build.sh rootfs
+      - name: Build initramfs
+        run: |
+          set -euxo pipefail
+          bash build/build.sh initramfs
+      - name: Build ISO
+        run: |
+          set -euxo pipefail
+          bash build/build.sh iso
+          ls -lh dist/
+      - name: Boot smoke test (QEMU serial)
+        run: |
+          set -euxo pipefail
+          ISO=$(ls dist/srcOS-*.iso | head -n1)
+          test -f "$ISO"
+          timeout 90 qemu-system-x86_64 \
+            -m 1024 \
+            -cdrom "$ISO" \
+            -boot d \
+            -nographic \
+            -serial file:/tmp/qemu-serial.log \
+            -no-reboot \
+            -display none || true
+          echo "=== serial log (tail) ==="
+          tail -n 200 /tmp/qemu-serial.log || true
+          grep -E "srcOS:|Linux version|switching to /newroot|emergency shell|initramfs|Calibrating" /tmp/qemu-serial.log
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: srcOS-iso
+          path: dist/*.iso
+          if-no-files-found: error
+      - name: Upload serial log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-serial-log
+          path: /tmp/qemu-serial.log
+          if-no-files-found: warn

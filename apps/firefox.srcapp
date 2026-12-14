@@ -1,0 +1,25 @@
+# A browser from Debian, run by srcOS's own Linux personality.
+[app]
+id          = "org.mozilla.firefox"
+name        = "Firefox"
+personality = "linux"
+distro      = "debian:bookworm"
+exec        = "usr/lib/firefox/firefox"
+args        = ["--new-instance"]
+
+[fs]
+isolate = true
+root    = "~/.srcos/apps/org.mozilla.firefox/root"
+lower   = ["sysroot:debian:bookworm"]
+bind = [
+  { host = "~/Downloads", guest = "/home/user/Downloads", mode = "rw" },
+  { host = "~/Pictures",  guest = "/home/user/Pictures",  mode = "ro" },
+]
+
+[display]
+protocol  = "wayland"
+integrate = "kde"
+
+[personality.linux]
+loader = "lib64/ld-linux-x86-64.so.2"
+shim   = "glibc-2.36"

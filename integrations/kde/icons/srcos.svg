@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="srcOS">
+  <defs>
+    <linearGradient id="srcos" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00e5ff"/>
+      <stop offset="0.5" stop-color="#7c4dff"/>
+      <stop offset="1" stop-color="#ff40b4"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="#0b0b10"/>
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="none" stroke="url(#srcos)" stroke-width="16"/>
+
+  <!-- A lattice of nodes: one userspace, many personalities. -->
+  <g fill="url(#srcos)">
+    <circle cx="160" cy="160" r="26"/>
+    <circle cx="256" cy="160" r="26" opacity="0.85"/>
+    <circle cx="352" cy="160" r="26" opacity="0.7"/>
+    <circle cx="160" cy="256" r="26" opacity="0.85"/>
+    <circle cx="352" cy="256" r="26" opacity="0.55"/>
+    <circle cx="160" cy="352" r="26" opacity="0.7"/>
+    <circle cx="256" cy="352" r="26" opacity="0.55"/>
+    <circle cx="352" cy="352" r="26" opacity="0.4"/>
+  </g>
+
+  <circle cx="256" cy="256" r="34" fill="#0b0b10" stroke="url(#srcos)" stroke-width="12"/>
+  <circle cx="256" cy="256" r="12" fill="#ffffff"/>
+</svg>

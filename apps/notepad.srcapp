@@ -1,0 +1,20 @@
+# A Windows program, run by srcOS's custom PE + NT + Win32 layer (no Wine).
+[app]
+id          = "com.microsoft.notepad"
+name        = "Notepad"
+personality = "win32"
+exec        = "Program Files/Notepad/notepad.exe"
+
+[fs]
+isolate = true
+root    = "~/.srcos/apps/com.microsoft.notepad/root"
+bind = [
+  { host = "~/Documents", guest = "/home/user/Documents", mode = "rw" },
+]
+
+[display]
+protocol  = "wayland"
+integrate = "kde"
+
+[personality.linux]
+shim = "win32-pe"

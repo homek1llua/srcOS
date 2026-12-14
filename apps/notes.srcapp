@@ -1,0 +1,17 @@
+# A macOS application, run by Darling under srcOS's Darwin personality.
+[app]
+id          = "com.apple.notes"
+name        = "Notes"
+personality = "darwin"
+exec        = "Applications/Notes.app"
+
+[fs]
+isolate = true
+root    = "~/.srcos/apps/com.apple.notes/root"
+bind = [
+  { host = "~/Documents", guest = "/home/user/Documents", mode = "rw" },
+]
+
+[display]
+protocol  = "wayland"
+integrate = "kde"

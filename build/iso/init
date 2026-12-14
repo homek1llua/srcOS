@@ -1,0 +1,144 @@
+#!/bin/sh
+# srcOS live initramfs init.
+#
+# Responsibilities, in order:
+#   1. bring up /proc, /sys and /dev,
+#   2. locate the read-only squashfs (ISO volume label or USB partition),
+#   3. overlay a tmpfs on top so the live system is writable but disposable,
+#   4. hand the mounts to the real root and switch_root.
+#
+# It deliberately does not use systemd: the initramfs is the one place where a
+# 100-line shell script is more auditable than a generator stack. systemd takes
+# over immediately after switch_root.
+set -eu
+
+PATH=/bin:/sbin:/usr/bin:/usr/sbin
+export PATH
+
+msg() { printf 'srcOS: %s\n' "$*" >/dev/kmsg 2>/dev/null || printf 'srcOS: %s\n' "$*"; }
+fail() {
+    msg "$*"
+    # Keep the error on the console; a silent black screen is worse than a
+    # readable panic.
+    exec sh
+}
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev 2>/dev/null || {
+    mount -t tmpfs tmpfs /dev
+    mdev -s 2>/dev/null || true
+}
+mkdir -p /dev/pts /dev/shm
+mount -t devpts devpts /dev/pts 2>/dev/null || true
+mount -t tmpfs tmpfs /dev/shm 2>/dev/null || true
+
+# Parse the kernel command line for root=live:...
+root_spec=
+for word in $(cat /proc/cmdline); do
+    case "$word" in
+        root=live:*) root_spec=${word#root=live:} ;;
+    esac
+done
+
+# Mount candidates in order and accept the first one that carries a squashfs.
+try_media() {
+    # try_media <device> <mountpoint>
+    mkdir -p "$2"
+    if mount -t auto -o ro "$1" "$2" 2>/dev/null; then
+        for candidate in \
+            "$2/root.squashfs" \
+            "$2/srcOS/root.squashfs" \
+            "$2/live/root.squashfs" \
+            "$2/boot/root.squashfs"
+        do
+            if [ -f "$candidate" ]; then
+                SQUASHFS=$candidate
+                return 0
+            fi
+        done
+        umount "$2" 2>/dev/null || true
+    fi
+    return 1
+}
+
+SQUASHFS=
+media=
+
+if [ -n "$root_spec" ]; then
+    case "$root_spec" in
+        CDLABEL=*|LABEL=*)
+            label=${root_spec#*=}
+            if command -v blkid >/dev/null 2>&1; then
+                dev=$(blkid -L "$label" 2>/dev/null || true)
+                if [ -n "$dev" ] && try_media "$dev" /mnt/media; then
+                    media=/mnt/media
+                fi
+            fi
+            ;;
+    esac
+fi
+
+# No luck from the label (or no blkid): probe every plausible block device.
+if [ -z "$SQUASHFS" ]; then
+    for dev in /dev/sr0 /dev/cdrom /dev/vd* /dev/sd* /dev/nvme*n*; do
+        [ -b "$dev" ] || continue
+        if try_media "$dev" /mnt/media; then
+            media=/mnt/media
+            break
+        fi
+    done
+fi
+
+[ -n "$SQUASHFS" ] || fail "no srcOS root.squashfs found (looked for CDLABEL=SRCOS and every block device)"
+
+msg "root image: $SQUASHFS"
+
+mkdir -p /mnt/lower /run/overlay/upper /run/overlay/work /newroot
+
+if ! mount -t squashfs -o ro,loop "$SQUASHFS" /mnt/lower 2>/dev/null; then
+    # Some kernels/loop setups need an explicit loop device.
+    if command -v losetup >/dev/null 2>&1; then
+        loopdev=$(losetup -f)
+        losetup "$loopdev" "$SQUASHFS"
+        mount -t squashfs -o ro "$loopdev" /mnt/lower || fail "cannot mount $SQUASHFS"
+    else
+        fail "cannot mount $SQUASHFS (no loop support)"
+    fi
+fi
+
+# A tmpfs upper layer keeps the live session writable and throwaway. Anything
+# that must survive a reboot lives on a real disk and is mounted by systemd.
+mount -t tmpfs -o mode=0755 tmpfs /run || fail "cannot mount /run tmpfs"
+
+if ! mount -t overlay overlay \
+    -o "lowerdir=/mnt/lower,upperdir=/run/overlay/upper,workdir=/run/overlay/work" \
+    /newroot
+then
+    # Overlayfs missing is a broken kernel build, not a broken medium.
+    fail "cannot assemble the overlay root (is CONFIG_OVERLAY_FS set?)"
+fi
+
+# Hand the early mounts to the new root. /run carries the upper/work dirs the
+# overlay is already referencing; moving it keeps that reference valid.
+mkdir -p /newroot/dev /newroot/proc /newroot/sys /newroot/run
+mount --move /dev /newroot/dev
+mount --move /proc /newroot/proc
+mount --move /sys /newroot/sys
+mount --move /run /newroot/run
+
+    # The media mount is no longer needed once the squashfs is attached; the
+    # loop device keeps the backing file open, so detach lazily.
+    umount -l /mnt/media 2>/dev/null || true
+
+msg "switching to /newroot"
+if [ -x /newroot/usr/lib/systemd/systemd ]; then
+    exec switch_root /newroot /usr/lib/systemd/systemd --system
+fi
+if [ -x /newroot/sbin/init ]; then
+    exec switch_root /newroot /sbin/init
+fi
+# Minimal/no-packages image: keep the initramfs busybox and give a shell.
+msg "no init found in image (systemd not installed); starting emergency shell"
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+exec sh

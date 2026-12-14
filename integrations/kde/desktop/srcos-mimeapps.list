@@ -1,0 +1,10 @@
+[Default Applications]
+application/x-ms-dos-executable=srcos-handlers.desktop
+application/vnd.microsoft.portable-executable=srcos-handlers.desktop
+application/x-mach-binary=srcos-handlers.desktop
+application/vnd.android.package-archive=srcos-handlers.desktop
+application/x-srcos-app=srcos-handlers.desktop
+x-scheme-handler/srcos=srcos-handlers.desktop
+
+[Added Associations]
+application/x-srcos-app=srcos-handlers.desktop;

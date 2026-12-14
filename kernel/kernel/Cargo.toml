@@ -1,0 +1,15 @@
+[package]
+name = "srcos-kernel"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "srcOS kernel: one syscall surface, five personalities"
+
+[[bin]]
+name = "srcos-kernel"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+srcabi = { path = "../abi" }

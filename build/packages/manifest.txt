@@ -1,0 +1,14 @@
+# srcOS root filesystem manifest.
+#
+# Each line is one package; see base.txt for the format. Includes are expanded
+# in place, so order is still build order.
+#
+# The desktop shell (Plasma 6) is not a package line: run
+#   ./build/build.sh desktop
+# after rootfs to build it with KDE's own kde-builder. See build/desktop.sh.
+
+@include base.txt
+@include desktop.txt
+
+# Personality runtimes are opt-in; see optional.txt.
+# @include optional.txt

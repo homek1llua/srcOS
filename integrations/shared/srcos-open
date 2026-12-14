@@ -1,0 +1,18 @@
+#!/bin/sh
+# srcOS MIME/URI handler.
+#
+# Installed as the default handler for PE, Mach-O, APK and `.srcapp` files and
+# for the `srcos://` scheme. `srcos-runtime open` installs a program the first
+# time it is opened and launches it every time after that.
+set -eu
+
+RUNTIME=${SRCOS_RUNTIME:-/opt/srcOS/bin/srcos-runtime}
+
+if [ "$#" -eq 0 ]; then
+    echo "usage: srcos-open <file|srcos://...>..." >&2
+    exit 2
+fi
+
+for target in "$@"; do
+    "$RUNTIME" open "$target"
+done

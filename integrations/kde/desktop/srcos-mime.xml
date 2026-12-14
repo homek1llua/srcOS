@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-srcos-app">
+    <comment>srcOS application manifest</comment>
+    <comment xml:lang="de">srcOS-Anwendungsmanifest</comment>
+    <glob pattern="*.srcapp"/>
+    <icon name="srcos"/>
+  </mime-type>
+</mime-info>

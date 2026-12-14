@@ -1,0 +1,12 @@
+[package]
+name = "fastfetch"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "srcOS system information frontend, rendered beside the srcOS mark"
+
+[[bin]]
+name = "fastfetch"
+path = "src/main.rs"
+
+[dependencies]

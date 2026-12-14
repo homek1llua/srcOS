@@ -1,0 +1,102 @@
+#!/bin/sh
+# srcOS <-> Waydroid glue for the `android` personality.
+#
+# Upstream Waydroid runs a full Android system image in an LXC container on the
+# srcOS kernel. This wrapper owns the parts srcOS cares about: one session per
+# desktop login, APK installation, package launching, and identity/branding.
+set -eu
+
+WAYDROID=${WAYDROID:-waydroid}
+SRCOS_RUNTIME=${SRCOS_RUNTIME:-/opt/srcOS/bin/srcos-runtime}
+
+if [ -r /etc/srcos/waydroid.conf ]; then
+    # shellcheck disable=SC1091
+    . /etc/srcos/waydroid.conf
+fi
+
+usage() {
+    cat <<'EOF'
+usage: srcos-waydroid <command> [args...]
+
+  session                 start the Waydroid session (blocking; for systemd)
+  stop                    stop the session
+  install <app.apk>...    install APKs into the Android image
+  launch <package>        launch an installed Android package
+  status                  show Waydroid/container state
+  <package>               shorthand for `launch` (used by srcos-runtime)
+
+Environment: WAYDROID (default `waydroid`), SRCOS_RUNTIME.
+EOF
+}
+
+need_tools() {
+    if ! command -v "$WAYDROID" >/dev/null 2>&1; then
+        echo "srcos-waydroid: $WAYDROID not found on PATH" >&2
+        echo "  install Waydroid in the android personality layer (see README.md)" >&2
+        exit 127
+    fi
+}
+
+# Brand the Android image once its container is up. Failures are non-fatal: an
+# old image without a writable property store must still be usable.
+brand() {
+    for setting in \
+        "ro.product.brand srcOS" \
+        "ro.product.manufacturer srcOS" \
+        "ro.product.model srcOS Lattice" \
+        "ro.build.flavor srcos-user" \
+        "ro.build.display.id srcos-0.1.0"
+    do
+        # shellcheck disable=SC2086
+        $WAYDROID prop set $setting >/dev/null 2>&1 || true
+    done
+}
+
+case "${1:-}" in
+    ""|-h|--help|help)
+        usage
+        ;;
+    session)
+        need_tools
+        brand
+        exec "$WAYDROID" session start
+        ;;
+    stop)
+        need_tools
+        exec "$WAYDROID" session stop
+        ;;
+    install)
+        shift
+        need_tools
+        if [ "$#" -eq 0 ]; then
+            echo "srcos-waydroid: install needs at least one .apk" >&2
+            exit 2
+        fi
+        for apk in "$@"; do
+            "$WAYDROID" app install "$apk"
+        done
+        brand
+        ;;
+    launch)
+        shift
+        need_tools
+        if [ "$#" -eq 0 ]; then
+            echo "srcos-waydroid: launch needs a package id" >&2
+            exit 2
+        fi
+        pkg=$1
+        shift
+        if [ "$#" -gt 0 ]; then
+            echo "srcos-waydroid: Android does not take argv; ignoring: $*" >&2
+        fi
+        exec "$WAYDROID" app launch "$pkg"
+        ;;
+    status)
+        need_tools
+        exec "$WAYDROID" status
+        ;;
+    *)
+        need_tools
+        exec "$WAYDROID" app launch "$1"
+        ;;
+esac

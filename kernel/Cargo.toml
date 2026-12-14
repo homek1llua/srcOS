@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = ["abi", "kernel"]
+
+# The kernel is a freestanding `no_std` binary; unwinding must not be linked.
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+lto = true
+codegen-units = 1
