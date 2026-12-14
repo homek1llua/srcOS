@@ -120,10 +120,12 @@ cmd_kernel() {
 
     say "building kernel with $JOBS jobs"
     # GCC 14+ defaults to gnu23 and also turns unterminated-string-initialization
-    # into a hard error on some 6.12.x ACPICA headers. Pin the C dialect and keep
+    # into a hard error on some 6.12.x ACPICA headers. Pin the C dialect for all
+    # target compilation (including EFI stub, which ignores KCFLAGS) and keep
     # warnings from breaking a known-good upstream kernel release.
     make -C "$KERNEL_SRC" ARCH=x86_64 -j"$JOBS" WERROR=0 \
-        KCFLAGS='-std=gnu11 -Wno-error=unterminated-string-initialization' \
+        CC="gcc -std=gnu11" \
+        KCFLAGS='-Wno-error=unterminated-string-initialization' \
         bzImage modules
     install -D -m 0644 "$KERNEL_SRC/arch/x86/boot/bzImage" "$ROOTFS/boot/vmlinuz-srcos"
     make -C "$KERNEL_SRC" ARCH=x86_64 INSTALL_MOD_PATH="$ROOTFS" modules_install >/dev/null
