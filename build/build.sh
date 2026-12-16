@@ -368,11 +368,18 @@ cmd_iso() {
     mksquashfs "$ROOTFS" "$ISO_ROOT/root.squashfs" -noappend -comp zstd -no-progress
 
     say "staging ISO tree"
-    mkdir -p "$ISO_ROOT/boot/limine" "$ISO_ROOT/EFI/BOOT"
+    mkdir -p "$ISO_ROOT/boot/limine" "$ISO_ROOT/EFI/BOOT" "$ISO_ROOT/limine"
     install -m 0644 "$ROOTFS/boot/vmlinuz-srcos" "$ISO_ROOT/boot/vmlinuz-srcos"
     install -m 0644 "$ROOTFS/boot/initramfs.cpio.zst" "$ISO_ROOT/boot/initramfs.cpio.zst"
+    # Limine looks for config/sys in several locations; provide all common ones.
+    install -m 0644 "$HERE/iso/limine.conf" "$ISO_ROOT/limine.conf"
     install -m 0644 "$HERE/iso/limine.conf" "$ISO_ROOT/boot/limine.conf"
+    install -m 0644 "$HERE/iso/limine.conf" "$ISO_ROOT/boot/limine/limine.conf"
+    install -m 0644 "$HERE/iso/limine.conf" "$ISO_ROOT/limine/limine.conf"
+    install -m 0644 "$LIMINE_DIR/limine-bios.sys" "$ISO_ROOT/limine-bios.sys"
+    install -m 0644 "$LIMINE_DIR/limine-bios.sys" "$ISO_ROOT/boot/limine-bios.sys"
     install -m 0644 "$LIMINE_DIR/limine-bios.sys" "$ISO_ROOT/boot/limine/limine-bios.sys"
+    install -m 0644 "$LIMINE_DIR/limine-bios.sys" "$ISO_ROOT/limine/limine-bios.sys"
     install -m 0644 "$LIMINE_DIR/limine-bios-cd.bin" "$ISO_ROOT/boot/limine/limine-bios-cd.bin"
     install -m 0644 "$LIMINE_DIR/limine-uefi-cd.bin" "$ISO_ROOT/boot/limine/limine-uefi-cd.bin"
     install -m 0644 "$LIMINE_DIR/BOOTX64.EFI" "$ISO_ROOT/EFI/BOOT/BOOTX64.EFI"
@@ -380,6 +387,7 @@ cmd_iso() {
     local image=$DIST/srcOS-${SRCOS_VERSION}-${SRCOS_ARCH}.iso
     say "writing $image"
     xorriso -as mkisofs \
+        -R -J -joliet-long \
         -V SRCOS \
         -b boot/limine/limine-bios-cd.bin \
         -no-emul-boot -boot-load-size 4 -boot-info-table \
