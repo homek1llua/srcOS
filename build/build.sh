@@ -395,10 +395,16 @@ cmd_iso() {
         -efi-boot-part --efi-boot-image \
         --protective-msdos-label \
         "$ISO_ROOT" -o "$image" >/dev/null
-    if command -v limine >/dev/null 2>&1; then
-        limine bios-install "$image" >/dev/null
+    # BIOS hybrid install is useful for dd-to-USB boot, but can interfere with
+    # El Torito CD boot in some environments. Keep it opt-in.
+    if [ "${SRCOS_LIMINE_BIOS_INSTALL:-0}" = "1" ]; then
+        if command -v limine >/dev/null 2>&1; then
+            limine bios-install "$image" >/dev/null
+        else
+            note "limine CLI not found: BIOS hybrid boot may need 'limine bios-install $image'"
+        fi
     else
-        note "limine CLI not found: BIOS hybrid boot may need 'limine bios-install $image'"
+        note "skipped limine bios-install (set SRCOS_LIMINE_BIOS_INSTALL=1 for hybrid BIOS install)"
     fi
     note "$image"
 }

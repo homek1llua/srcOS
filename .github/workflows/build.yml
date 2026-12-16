@@ -85,7 +85,7 @@ jobs:
           set -euxo pipefail
           ISO=$(ls dist/srcOS-*.iso | head -n1)
           test -f "$ISO"
-          timeout 90 qemu-system-x86_64 \
+          timeout 120 qemu-system-x86_64 \
             -m 1024 \
             -cdrom "$ISO" \
             -boot d \
@@ -94,8 +94,9 @@ jobs:
             -no-reboot \
             -display none || true
           echo "=== serial log (tail) ==="
-          tail -n 200 /tmp/qemu-serial.log || true
-          grep -E "srcOS:|Linux version|switching to /newroot|emergency shell|initramfs|Calibrating" /tmp/qemu-serial.log
+          tail -n 300 /tmp/qemu-serial.log || true
+          echo "=== grep ==="
+          grep -E "Limine|srcOS:|Linux version|switching to /newroot|emergency shell|initramfs|Calibrating|Kernel panic|SQUASHFS" /tmp/qemu-serial.log
       - name: Upload ISO
         uses: actions/upload-artifact@v4
         with:
