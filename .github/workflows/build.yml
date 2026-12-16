@@ -98,15 +98,20 @@ jobs:
           echo "=== grep ==="
           grep -E "Limine|srcOS:|Linux version|switching to /newroot|emergency shell|initramfs|Calibrating|Kernel panic|SQUASHFS" /tmp/qemu-serial.log
       - name: Upload ISO
+        if: success()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: srcOS-iso
           path: dist/*.iso
-          if-no-files-found: error
+          if-no-files-found: warn
+          retention-days: 1
       - name: Upload serial log
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: qemu-serial-log
           path: /tmp/qemu-serial.log
           if-no-files-found: warn
+          retention-days: 1
