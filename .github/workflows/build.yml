@@ -10,6 +10,9 @@ on:
         default: "false"
         type: boolean
 
+permissions:
+  contents: write
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -97,21 +100,21 @@ jobs:
           tail -n 300 /tmp/qemu-serial.log || true
           echo "=== grep ==="
           grep -E "Limine|srcOS:|Linux version|switching to /newroot|emergency shell|initramfs|Calibrating|Kernel panic|SQUASHFS" /tmp/qemu-serial.log
-      - name: Upload ISO
+      - name: Publish ISO to GitHub Release
         if: success()
-        continue-on-error: true
-        uses: actions/upload-artifact@v4
-        with:
-          name: srcOS-iso
-          path: dist/*.iso
-          if-no-files-found: warn
-          retention-days: 1
-      - name: Upload serial log
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@v4
-        with:
-          name: qemu-serial-log
-          path: /tmp/qemu-serial.log
-          if-no-files-found: warn
-          retention-days: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euxo pipefail
+          ISO=$(ls dist/srcOS-*.iso | head -n1)
+          test -f "$ISO"
+          TAG="snapshot-${GITHUB_REF_NAME//\//-}"
+          TITLE="srcOS snapshot (${GITHUB_REF_NAME} @ ${GITHUB_SHA::7})"
+          NOTES="Automated minimal bootable srcOS ISO (kernel + rootfs + initramfs + Limine). Boot smoke passed in CI."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --prerelease --title "$TITLE" --notes "$NOTES"
+          else
+            gh release create "$TAG" "$ISO" --prerelease --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA"
+            exit 0
+          fi
+          gh release upload "$TAG" "$ISO" --clobber
