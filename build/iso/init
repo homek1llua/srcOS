@@ -20,7 +20,11 @@ fail() {
     msg "$*"
     # Keep the error on the console; a silent black screen is worse than a
     # readable panic.
-    exec sh
+    sh
+    # A serial-only QEMU session can close stdin immediately (no keyboard
+    # attached). Do not let that kill PID 1: a dead init looks like a reboot
+    # loop and hides the real error.
+    while :; do sleep 1; done
 }
 
 mount -t proc proc /proc
@@ -141,4 +145,6 @@ fi
 # Minimal/no-packages image: keep the initramfs busybox and give a shell.
 msg "no init found in image (systemd not installed); starting emergency shell"
 export PATH=/bin:/sbin:/usr/bin:/usr/sbin
-exec sh
+sh
+# Keep PID 1 alive even if the shell's stdin is a serial file that hits EOF.
+while :; do sleep 1; done
